@@ -1,0 +1,8 @@
+Arya Level 2 frame 2/3 width balance
+
+Frames 1 and 4 are unchanged.
+Frame 2 was widened horizontally by 13% to better match the body mass of frame 1.
+Frame 3 was narrowed horizontally by 12% to reduce the over-wide appearance.
+Both corrections were centered on the same horizontal anchor and preserve vertical scale and pose.
+Alpha-aware resampling was used to keep transparent edges clean.
+Frame order, 180ms timing, Level 1 sprites, and gameplay mechanics are unchanged.

@@ -1,0 +1,1805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goose’s Gym</title>
+<style>
+  :root { color-scheme: dark; --pink:#ec5b9c; --panel:#211b28; }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    background:radial-gradient(circle at top,#453044,#17151d 70%);
+    color:#fff; font-family:system-ui,Segoe UI,sans-serif;
+  }
+  header { width:min(1120px,96vw); padding:18px 4px 10px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  h1 { margin:0; font-size:clamp(20px,3vw,30px); letter-spacing:.02em; }
+  h1 span { color:var(--pink); }
+  .hint { color:#d5c8d6; font-size:13px; text-align:right; }
+  .frame { width:min(1120px,96vw); border:2px solid #b84d83; border-radius:14px; overflow:hidden; background:#17151d; box-shadow:0 18px 60px #0008; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:16/9; }
+  .station-panel {
+    width:min(1120px,96vw); margin-top:10px; padding:11px 14px;
+    display:grid; grid-template-columns:155px 1fr 220px; align-items:center; gap:16px;
+    border:1px solid #67445f; border-radius:11px;
+    background:linear-gradient(135deg,#2c2230,#1d1923); box-shadow:0 8px 26px #0005;
+  }
+  .station-title { display:flex; flex-direction:column; gap:3px; }
+  .station-title strong { font-size:13px; letter-spacing:.06em; }
+  .station-title span { font-size:11px; color:#d5a5c2; }
+  .aryadne-panel { border-color:#a94e83; background:linear-gradient(135deg,#302030,#201923); }
+  .arya-panel { border-color:#71849a; background:linear-gradient(135deg,#252c38,#1b2029); }
+  .arya-panel .station-title span { color:#b8cce0; }
+  #aryaStaminaFill { background:linear-gradient(90deg,#6e9fc5,#a8d5e8 55%,#a7dfbd); }
+  #aryaProgressFill { background:linear-gradient(90deg,#587da8,#9bc7e8); }
+  .aryadne-panel .station-title span { color:#f0a2ce; }
+  #aryadneStaminaFill { background:linear-gradient(90deg,#e879b7,#f3a5cc 55%,#a7dfbd); }
+  #aryadneProgressFill { background:linear-gradient(90deg,#8b5bd1,#c58bf0); }
+  .meters { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .meter-label { display:flex; justify-content:space-between; gap:8px; margin-bottom:5px; font-size:11px; color:#e4d7e5; letter-spacing:.06em; }
+  .meter-label strong { color:#fff; font-variant-numeric:tabular-nums; }
+  .meter-track { height:9px; overflow:hidden; border-radius:99px; background:#100e14; border:1px solid #574156; }
+  .meter-fill { height:100%; width:0%; border-radius:99px; transition:width .08s linear; }
+  #staminaFill { background:linear-gradient(90deg,#f1a34b,#f0d26f 55%,#76d49a); }
+  #progressFill { background:linear-gradient(90deg,#b63d7d,#f178b0); }
+  .station-controls { display:flex; flex-direction:column; gap:7px; width:100%; align-self:center; }
+  .station-control { white-space:nowrap; padding:9px 10px; font-size:11px; }
+  .cheat-active { background:linear-gradient(135deg,#e1a545,#9d651d); box-shadow:0 4px 0 #69410f; }
+  .cheat-active:active { box-shadow:0 2px 0 #69410f; }
+  .toolbar { width:min(1120px,96vw); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 2px 20px; flex-wrap:wrap; }
+  .keys { color:#e7dce8; font-size:13px; }
+  kbd { display:inline-block; padding:3px 7px; margin:0 2px; border:1px solid #79516e; border-bottom-width:3px; border-radius:5px; background:#302333; color:white; font:600 12px system-ui; }
+  button { border:0; border-radius:8px; padding:10px 17px; color:#fff; background:linear-gradient(135deg,#ed5b9d,#a93473); font-weight:750; cursor:pointer; box-shadow:0 4px 0 #74284f; }
+  button:active { transform:translateY(2px); box-shadow:0 2px 0 #74284f; }
+  .note { width:min(1120px,96vw); color:#c7bac9; font-size:12px; line-height:1.5; padding:0 2px 24px; }
+  .frame { position:relative; }
+  .station-panel.exhausted-warning {
+    border-color:#ff354f;
+    animation: exhaustedPulse .62s ease-in-out infinite alternate;
+  }
+  .station-panel.exhausted-warning .meter-label strong,
+  .station-panel.exhausted-warning .station-title span { color:#ff6574; }
+  .station-panel.exhausted-warning .meter-track { border-color:#ff5265; }
+  .station-panel.exhausted-warning #staminaFill,
+  .station-panel.exhausted-warning #aryadneStaminaFill,
+  .station-panel.exhausted-warning #aryaStaminaFill {
+    background:#ff334d;
+    box-shadow:0 0 12px #ff334d;
+  }
+  @keyframes exhaustedPulse {
+    from { box-shadow:0 0 5px #ff243c55, 0 8px 26px #0005; }
+    to { box-shadow:0 0 22px #ff243cdd, inset 0 0 12px #ff243c55; }
+  }
+  .screen-overlay { position:absolute; inset:0; z-index:30; display:none; overflow:hidden; }
+  .screen-overlay.visible { display:block; }
+  .screen-overlay img { display:block; width:100%; height:100%; object-fit:fill; }
+  .screen-hotspot { position:absolute; border:0; background:transparent; box-shadow:none; border-radius:30px; }
+  .screen-hotspot:focus-visible { outline:4px solid #fff; outline-offset:3px; }
+  #titlePlayButton { left:38.2%; top:72.4%; width:31%; height:14%; }
+  #titleHighestScore {
+    position:absolute; left:61.0%; top:91.0%; width:4.4%; height:4.2%;
+    display:flex; align-items:center; justify-content:center;
+    padding:0; margin:0; border:0; border-radius:0; background:transparent;
+    text-align:center; color:#fff; font-size:clamp(11px,1.9vw,22px);
+    line-height:1; font-weight:950;
+    text-shadow:2px 3px 0 #32142f,-2px -2px 0 #32142f;
+    pointer-events:none; white-space:nowrap; overflow:visible;
+  }
+  #currentScore {
+    position:absolute; top:2.2%; right:2.2%; z-index:10;
+    padding:7px 12px; border:1px solid #e78aba; border-radius:8px;
+    background:rgba(35,20,39,.82); color:#fff;
+    font-size:clamp(11px,1.35vw,16px); line-height:1.2;
+    font-weight:850; letter-spacing:.03em; font-variant-numeric:tabular-nums;
+    text-shadow:1px 2px 0 #32142f; pointer-events:none;
+    display:none;
+  }
+  body.playing #currentScore { display:block; }
+  #restartButton { left:29.5%; top:79.5%; width:41%; height:16%; }
+  #gameOverScore { position:absolute; left:25%; top:73.3%; width:50%; text-align:center; font-size:clamp(13px,2.2vw,26px); font-weight:950; color:#fff; text-shadow:2px 3px 0 #32142f,-2px -2px 0 #32142f; pointer-events:none; }
+  body:not(.playing) header, body:not(.playing) .station-panel, body:not(.playing) .toolbar, body:not(.playing) .note { display:none; }
+  body.playing header { display:flex; }
+  @media(max-width:760px) {
+    .station-panel { grid-template-columns:1fr; gap:10px; }
+    .meters { grid-template-columns:1fr; gap:9px; }
+    .station-controls { flex-direction:row; }
+    .station-control { width:100%; flex:1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>GOOSE’S GYM</span></h1>
+  <div class="hint">A tiny playable prototype<br>Move around. Watch the trainer work.</div>
+</header>
+<div class="frame">
+  <canvas id="game" width="1672" height="941" aria-label="Pink Goose Gym game"></canvas>
+  <div id="currentScore" aria-live="off">SCORE: 0</div>
+  <div id="titleOverlay" class="screen-overlay visible" role="dialog" aria-label="Goose’s Gym title screen">
+    <img src="assets/gooses_gym_title.webp" alt="Goose’s Gym title screen with the pink goose and three trainers">
+    <button id="titlePlayButton" class="screen-hotspot" type="button" aria-label="Play Goose’s Gym"></button>
+    <div id="titleHighestScore">0</div>
+  </div>
+  <div id="gameOverOverlay" class="screen-overlay" role="dialog" aria-modal="true" aria-label="Game over">
+    <img src="assets/gooses_gym_game_over.png" alt="The pink goose knocked out on the gym floor">
+    <div id="gameOverScore">SCORE: 0 · BEST: 0</div>
+    <button id="restartButton" class="screen-hotspot" type="button" aria-label="Play again"></button>
+  </div>
+</div>
+<div id="gambitPanel" class="station-panel" aria-live="polite">
+  <div class="station-title">
+    <strong>GAMBIT</strong>
+    <span id="liftState">LIFTING · FAST</span>
+  </div>
+  <div class="meters">
+    <div class="meter">
+      <div class="meter-label"><span>STAMINA</span><strong id="staminaValue">100%</strong></div>
+      <div class="meter-track"><div class="meter-fill" id="staminaFill" style="width:100%"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label"><span id="progressCaption">NEXT LEVEL · LVL 1 → 2</span><strong id="progressValue">0%</strong></div>
+      <div class="meter-track"><div class="meter-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+<div id="aryadnePanel" class="station-panel aryadne-panel" aria-live="polite">
+  <div class="station-title">
+    <strong>ARYADNE</strong>
+    <span id="aryadneLiftState">LIFTING · FAST</span>
+  </div>
+  <div class="meters">
+    <div class="meter">
+      <div class="meter-label"><span>STAMINA</span><strong id="aryadneStaminaValue">100%</strong></div>
+      <div class="meter-track"><div class="meter-fill" id="aryadneStaminaFill" style="width:100%"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label"><span id="aryadneProgressCaption">NEXT LEVEL · LVL 1 → 2</span><strong id="aryadneProgressValue">0%</strong></div>
+      <div class="meter-track"><div class="meter-fill" id="aryadneProgressFill" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+<div id="aryaPanel" class="station-panel arya-panel" aria-live="polite">
+  <div class="station-title">
+    <strong>ARYA</strong>
+    <span id="aryaRunState">RUNNING · FAST · LVL 1</span>
+  </div>
+  <div class="meters">
+    <div class="meter">
+      <div class="meter-label"><span>STAMINA</span><strong id="aryaStaminaValue">100%</strong></div>
+      <div class="meter-track"><div class="meter-fill" id="aryaStaminaFill" style="width:100%"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-label"><span id="aryaProgressCaption">NEXT LEVEL · LVL 1 → 2</span><strong id="aryaProgressValue">0%</strong></div>
+      <div class="meter-track"><div class="meter-fill" id="aryaProgressFill" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+<div class="toolbar">
+  <div class="keys">
+    Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>
+    &nbsp; Honk nearest trainer <kbd>SPACE</kbd>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button id="honkButton">HONK NEAREST!</button>
+  </div>
+</div>
+<div class="note">
+  <ul style="margin:0;padding-left:18px">
+    <li>Honk at the girls to restore stamina</li>
+    <li>Honk at maximum stamina to boost progress</li>
+    <li>Honk at new customers to handle them</li>
+    <li>Honk at lockers to get water and deliver to thirsty girls</li>
+    <li>Higher level girls and boosts create more points</li>
+  </ul>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const bg = new Image(); bg.src = 'assets/gym.png';
+  // Redesigned front gym section: full-scene transparent cutout, rendered above every world object.
+  const frontGymForegroundImg = new Image(); frontGymForegroundImg.src = 'assets/front_gym_foreground.png';
+  const gymVisitorImg = new Image(); gymVisitorImg.src = 'assets/gym_visitor_corner.png';
+  const gooseImg = new Image(); gooseImg.src = 'assets/goose.png';
+  // Standing honk sprites: dedicated left/right artwork, both with open beaks.
+  const gooseHonkRightImg = new Image(); gooseHonkRightImg.src = 'assets/goose_honk_right.png';
+  const gooseHonkLeftImg = new Image(); gooseHonkLeftImg.src = 'assets/goose_honk_left.png';
+  // Pink fitness goose movement sprites. All frames share a 220 x 220 transparent
+  // canvas and a common foot baseline so direction changes do not cause visual jumps.
+  const gooseWalkRightImgs = [1,2,3].map(i => { const img = new Image(); img.src = `assets/goose_walk_right_${String(i).padStart(2,'0')}.png`; return img; });
+  const gooseWalkDownImgs = [1,2,3].map(i => { const img = new Image(); img.src = `assets/goose_walk_down_${String(i).padStart(2,'0')}.png`; return img; });
+  const gooseWalkUpImgs = [1,2,3].map(i => { const img = new Image(); img.src = `assets/goose_walk_up_${String(i).padStart(2,'0')}.png`; return img; });
+  // Bench-press girl's original static art plus the independently animated moving layer.
+  // Frame 0 is rendered from the untouched original sprite to preserve the reference pose exactly.
+  const benchpressTraineeImg = new Image();
+  benchpressTraineeImg.src = 'assets/benchpress_trainee_static.png';
+  // Aryadne Level 1 — complete user-corrected pose sprites (full 1672 x 941 canvas).
+  // The animation now swaps whole sprites instead of transforming separate arm layers.
+  const aryadneLevel1PoseImgs = [
+    'assets/aryadne_l1_top.png',
+    'assets/aryadne_l1_lowering.png',
+    'assets/aryadne_l1_bottom.png',
+    'assets/aryadne_l1_rising.png'
+  ].map(src => {
+    const img = new Image();
+    img.src = src;
+    return img;
+  });
+  // Aryadne Level 2 — four full-canvas sprites; only her physique is upgraded.
+  const aryadneLevel2PoseImgs = [
+    'assets/aryadne_l2_top.png',
+    'assets/aryadne_l2_lowering.png',
+    'assets/aryadne_l2_bottom.png',
+    'assets/aryadne_l2_rising.png'
+  ].map(src => {
+    const img = new Image();
+    img.src = src;
+    return img;
+  });
+  // Aryadne Level 3 — four complete full-canvas sprites; equipment/rack positions
+  // are kept on the same 1672 x 941 canvas and drawn in the existing station rectangle.
+  const aryadneLevel3PoseImgs = [
+    'assets/aryadne_l3_top.png',
+    'assets/aryadne_l3_lowering.png',
+    'assets/aryadne_l3_bottom.png',
+    'assets/aryadne_l3_rising.png'
+  ].map(src => {
+    const img = new Image();
+    img.src = src;
+    return img;
+  });
+  // Aryadne Level 4 — approved medium-definition set with the same full-canvas
+  // size and placement bounds as Levels 1–3.
+  const aryadneLevel4PoseImgs = [
+    'assets/aryadne_l4_top.png',
+    'assets/aryadne_l4_lowering.png',
+    'assets/aryadne_l4_bottom.png',
+    'assets/aryadne_l4_rising.png'
+  ].map(src => {
+    const img = new Image();
+    img.src = src;
+    return img;
+  });
+  // Aryadne Level 5 — final-form four-frame set, transparent 1672 x 941 sprites.
+  const aryadneLevel5PoseImgs = [
+    'assets/aryadne_l5_top.png',
+    'assets/aryadne_l5_lowering.png',
+    'assets/aryadne_l5_bottom.png',
+    'assets/aryadne_l5_rising.png'
+  ].map(src => {
+    const img = new Image();
+    img.src = src;
+    return img;
+  });
+
+  // Silver-haired runner — visual-only four-frame loop on the existing right treadmill.
+  // Each transparent sprite is a full-scene 1672 x 941 layer, extracted from the approved
+  // reversed GIF and aligned to the original gym background. Playback order is kept as supplied.
+  const silverRunnerPoseImgs = [
+    'assets/silver_runner_01.png',
+    'assets/silver_runner_02.png',
+    'assets/silver_runner_03.png',
+    'assets/silver_runner_04.png'
+  ].map(src => { const img = new Image(); img.src = src; return img; });
+  // Arya Level 2 — four full-canvas running sprites, aligned to the approved Level 1 footprint.
+  const silverRunnerLevel2PoseImgs = [
+    'assets/arya_level2_01.png',
+    'assets/arya_level2_02.png',
+    'assets/arya_level2_03.png',
+    'assets/arya_level2_04.png'
+  ].map(src => { const img = new Image(); img.src = src; return img; });
+  // Arya Level 3 — user-approved three-frame running cycle.
+  const silverRunnerLevel3PoseImgs = [
+    'assets/arya_level3_01.png',
+    'assets/arya_level3_02.png',
+    'assets/arya_level3_03.png'
+  ].map(src => { const img = new Image(); img.src = src; return img; });
+  // Arya Level 4 — latest user-supplied three-frame running cycle.
+  const silverRunnerLevel4PoseImgs = [
+    'assets/arya_level4_01.png',
+    'assets/arya_level4_02.png',
+    'assets/arya_level4_03.png'
+  ].map(src => { const img = new Image(); img.src = src; return img; });
+  // Arya Level 5 — approved three-frame running cycle. Frame 1 was replaced
+  // with the latest user-approved sprite; frames 2 and 3 remain unchanged.
+  const silverRunnerLevel5PoseImgs = [
+    'assets/arya_level5_01.png',
+    'assets/arya_level5_02.png',
+    'assets/arya_level5_03.png'
+  ].map(src => { const img = new Image(); img.src = src; return img; });
+  const silverRunner = { sortY: 455, frameDuration: 180, frameIndex: 0, frameClock: 0 };
+  // Center selectorized machine: duplicated as a full-scene transparent layer.
+  // The original remains in gym.png as the far/background version; this overlay is
+  // depth-sorted so it can occlude characters when its Y anchor is in front of them.
+  const centerMachineImg = new Image();
+  centerMachineImg.src = 'assets/center_machine_layer.png';
+  const centerMachine = { x: 0, y: 0, width: 1672, height: 941, sortY: 690 };
+
+  const benchpressStaticLayerImg = new Image();
+  benchpressStaticLayerImg.src = 'assets/benchpress_static_layer.png';
+  // Torso-fixed neck/shoulder bridge, extracted from the original artwork in the user-marked area.
+  const benchpressRightShoulderNeckBridgeImg = new Image();
+  benchpressRightShoulderNeckBridgeImg.src = 'assets/benchpress_right_shoulder_neck_bridge.png';
+
+  // User-separated components: all remain on the original 1672 x 941 canvas.
+  const benchpressLeftUpperImg = new Image();
+  benchpressLeftUpperImg.src = 'assets/benchpress_left_upper_arm.png';
+  const benchpressLeftForeImg = new Image();
+  benchpressLeftForeImg.src = 'assets/benchpress_left_forearm.png';
+  const benchpressRightUpperImg = new Image();
+  benchpressRightUpperImg.src = 'assets/benchpress_right_upper_arm.png';
+  const benchpressRightForeImg = new Image();
+  benchpressRightForeImg.src = 'assets/benchpress_right_forearm.png';
+  const benchpressBarHandsImg = new Image();
+  benchpressBarHandsImg.src = 'assets/benchpress_bar_and_hands.png';
+
+  // Frame 0 is the original, untouched sprite. Frames 1–3 use articulated arm layers.
+  // The bar travel preserves the previously approved movement: 0, 8, 20, 12 pixels.
+  // Aryadne's four-frame cycle has its own clock and independent stamina-scaled lift phase.
+  const aryadneAnimation = { progress: 1, frameIndex: 0, holdTimer: 0.65, resumeState: 'holding' };
+
+  const benchpressLimbRig = {
+    left: {
+      shoulder: { x: 1116, y: 668 },
+      elbow: { x: 1110, y: 646 },
+      wrist: { x: 1112, y: 615 },
+      upperLength: 22.80350850198,
+      foreLength: 31.06444913402,
+      elbowSide: 'left'
+    },
+    right: {
+      shoulder: { x: 1150, y: 710 },
+      elbow: { x: 1194.5, y: 684 },
+      wrist: { x: 1203.3, y: 654.5 },
+      upperLength: 51.539791,
+      foreLength: 30.78457405910,
+      elbowSide: 'right'
+    }
+  };
+  const machinePoseImgsL1 = [
+    'assets/machine_left_occupied.png',
+    'assets/machine_left_lift_2.png',
+    'assets/machine_left_lift_3.png',
+    'assets/machine_left_lift_4.png'
+  ].map(src => { const img = new Image(); img.src = src; return img; });
+
+  const machinePoseImgsL2 = [
+    'assets/gambit_level2_rest.png',
+    'assets/gambit_level2_lift_early.png',
+    'assets/gambit_level2_lift_mid.png',
+    'assets/gambit_level2_lift_full.png'
+  ].map(src => { const img = new Image(); img.src = src; return img; });
+
+  // Level 3 uses four complete, aligned poses. Rendering each complete frame
+  // avoids seams caused by compositing the old static legs with a partial overlay.
+  const machinePoseImgsL3 = [
+    'assets/gambit_level3_rest.png',
+    'assets/gambit_level3_early.png',
+    'assets/gambit_level3_mid.png',
+    'assets/gambit_level3_full.png'
+  ].map(src => { const img = new Image(); img.src = src; return img; });
+
+  const level4StaticBaseImg = new Image();
+  level4StaticBaseImg.src = 'assets/gambit_level4_static_base.png';
+
+  const machinePoseImgsL4 = [
+    'assets/gambit_level4_moving_rest.png',
+    'assets/gambit_level4_moving_early.png',
+    'assets/gambit_level4_moving_mid.png',
+    'assets/gambit_level4_moving_full.png'
+  ].map(src => { const img = new Image(); img.src = src; return img; });
+
+  const level5StaticBaseImg = new Image();
+  level5StaticBaseImg.src = 'assets/gambit_level5_static_base.png';
+
+  const machinePoseImgsL5 = [
+    'assets/gambit_level5_moving_rest.png',
+    'assets/gambit_level5_moving_early.png',
+    'assets/gambit_level5_moving_mid.png',
+    'assets/gambit_level5_moving_full.png'
+  ].map(src => { const img = new Image(); img.src = src; return img; });
+
+  // Level 2 uses a tighter source crop. Level 3 art fills its full square source canvas.
+  const level2SourceRect = { x: 55, y: 0, width: 495, height: 590 };
+  const level3MachinePlacement = { x: 280, y: 270, width: 321, height: 321 };
+
+  // Replacement machine + trainee artwork, fitted to the original left-machine area.
+  // Both are a single static world object for depth sorting.
+  const leftMachine = { x: 320, y: 270, width: 260, height: 321, sortY: 555 };
+
+  // Right-side bench press + trainee are supplied as a full-scene aligned transparent sprite.
+  // Keep the original 1672 x 941 canvas: its internal placement is already aligned to gym.png.
+  // Depth anchor is the slightly farther back on the bench-press footprint, so the goose stays in front longer.
+  // Goose.y is its foot position, so comparing the two gives natural front/behind layering.
+  const rightBenchpress = { x: 0, y: 0, width: 1672, height: 941, sortY: 800 };
+
+  // Four aligned poses are selected by lift progress. Stamina starts full.
+  const athlete = {
+    stamina: 100,
+    progress: 0,          // Current repetition: drives the four lifting poses.
+    level: 1,
+    maxLevel: 5,          // Gambit is capped at the same five visual levels as Aryadne.
+    levelProgress: 0,     // Long-term training progress toward the next character level.
+    enabled: true,
+    state: 'lifting',
+    holdTimer: 0,
+    frameIndex: 0,
+    honkStreak: 0,
+    boostTimer: 0,
+    feedbackText: '',
+    feedbackUntil: 0,
+    feedbackAtTrainer: false,
+    levelFlashStart: 0,
+    levelFlashUntil: 0,
+    levelUpTextUntil: 0
+  };
+  // The goose must honk near the trainer's floor position to encourage her.
+  // Distance is measured from the goose's foot anchor, not its large sprite.
+  const trainerInteraction = { x: 450, y: 535, radius: 185, staminaPerHonk: 25 };
+  let athleteHudTimer = 0;
+
+  // Aryadne's training state is fully separate from Gambit's: stamina, level,
+  // long-term progress, animation cycle, pause state, and test speed are independent.
+  const aryadne = {
+    stamina: 100,
+    level: 1,
+    maxLevel: 5,
+    levelProgress: 0,
+    honkStreak: 0,
+    boostTimer: 0,
+    enabled: true,
+    state: 'holding',
+    feedbackText: '',
+    feedbackUntil: 0,
+    levelUpTextUntil: 0
+  };
+  // Accessible standing spot beside Aryadne's feet/front-left side of the bench.
+  const aryadneInteraction = { x: 1090, y: 820, radius: 190, staminaPerHonk: 25 };
+  let aryadneHudTimer = 0;
+
+  // Arya is the treadmill trainer. Her stamina, level progression, pause state
+  // and honk response are independent from Gambit and Aryadne.
+  const arya = {
+    stamina: 100,
+    level: 1,
+    maxLevel: 5,
+    levelProgress: 0,
+    honkStreak: 0,
+    boostTimer: 0,
+    enabled: true,
+    state: 'running',
+    resumeState: 'running',
+    feedbackText: '',
+    feedbackUntil: 0,
+    levelUpTextUntil: 0
+  };
+  // Floor position beside the right treadmill; goose proximity is measured from its feet.
+  const aryaInteraction = { x: 1390, y: 405, radius: 205, staminaPerHonk: 25 };
+  let aryaHudTimer = 0;
+
+  let honkPrompt = { text: '', until: 0 };
+
+  const keys = new Set();
+  const goose = { x: 900, y: 540, speed: 300, radius: 8, facing: 1, direction: 'right', walkFrame: 0, moving: false, honkUntil: 0, bob: 0 };
+  let last = 0;
+  let honkTextUntil = 0;
+  let audioCtx = null;
+  let gameOver = false;
+  let gameOverReason = '';
+  // A rare visitor appears at the front desk. Spawn odds rise by 1 percentage point every 5 seconds.
+  let visitorAbsentSeconds = 0;
+  let visitorPresent = false;
+  let visitorCountdown = 7;
+  // Independent thirst event: escalating spawn odds match the counter visitor.
+  let thirstAbsentSeconds = 0;
+  let thirstyTrainer = null;
+  let waterBottleCarried = false;
+  const waterLocker = { x: 250, y: 545, radius: 155 };
+  // Reuse the exact interaction anchors/radii used by ordinary trainer honks.
+  // This prevents water delivery from targeting a slightly different spot.
+  const trainerWaterTargets = {
+    Gambit: trainerInteraction,
+    Aryadne: aryadneInteraction,
+    Arya: aryaInteraction
+  };
+  let waterPrompt = { text: '', until: 0 };
+  let gameStarted = false;
+  let sessionSeconds = 0;
+  let score = 0; // Fractional points accumulate continuously; display is rounded down.
+  const highestScoreKey = 'goosesGymHighestScore_v2';
+  let highestScore = Number(localStorage.getItem(highestScoreKey) || 0);
+  // Each trainer gets a three-second rescue window while at zero stamina.
+  const exhaustionTimers = { Gambit: 0, Aryadne: 0, Arya: 0 };
+
+  // Equipment footprints in background-image coordinates (1672 x 941).
+  // These describe the parts of the floor occupied by equipment, not its visible upper silhouette.
+  const collisionZones = [
+    { name: "Area 1", points: [
+      [1064.565, 853.391],
+      [1269.527, 740.351],
+      [1141.581, 672.030],
+      [980.095, 797.492],
+      [1060.838, 854.633],
+    ]},
+    { name: "Area 2", points: [
+      [1670.758, 470.793],
+      [1590.015, 473.278],
+      [1519.210, 442.223],
+      [1351.513, 525.450],
+      [1006.181, 339.120],
+      [946.556, 336.636],
+      [853.391, 392.535],
+      [530.419, 239.744],
+      [360.238, 336.636],
+      [360.238, 368.933],
+      [315.519, 399.988],
+      [270.799, 396.262],
+      [3.727, 526.692],
+      [0.000, 7.453],
+      [1665.789, 4.969],
+      [1664.547, 465.825],
+    ]},
+    // Updated bottom collision map from the standalone polygon editor.
+    { name: "Bottom collision – left boundary", points: [
+      [151.68, 813.65],
+      [148.89, 940.87],
+      [3.49, 938.07],
+      [0, 696.22],
+      [153.08, 816.44],
+    ]},
+    { name: "Bottom collision – center boundary", points: [
+      [270.51, 914.31],
+      [287.29, 901.72],
+      [337.62, 922.69],
+      [341.81, 893.34],
+      [446.66, 940.87],
+      [270.51, 938.07],
+      [273.31, 914.31],
+    ]},
+    { name: "Area 4", points: [
+      [592.529, 706.811],
+      [686.936, 770.163],
+      [890.000, 662.000],
+      [798.000, 590.000],
+      [591.287, 706.811],
+    ]},
+    { name: "Blocked area 1", points: [
+      [401.763, 582.626],
+      [458.252, 585.681],
+      [457.782, 587.493],
+      [588.642, 549.263],
+      [588.841, 549.273],
+      [588.099, 405.987],
+      [462.142, 397.188],
+      [326.282, 457.476],
+      [328.056, 562.156],
+      [325.338, 568.877],
+      [335.779, 570.025],
+      [401.786, 582.713],
+    ]},
+    { name: "Right bench press – blocked area", points: [
+      [953.79, 809.97],
+      [1036.14, 857.76],
+      [1092.18, 835.7],
+      [1150.5, 775.67],
+      [1223.69, 828.35],
+      [1314.04, 753.61],
+      [1298.03, 722.98],
+      [1258, 681.32],
+      [1125.34, 631.09],
+      [999.54, 714.4],
+      [943.5, 756.06],
+    ]}
+  ];
+
+  // The wall/floor seam is also impassable. This is a thin barrier line,
+  // independent of the filled equipment polygons. Coordinates use gym-image pixels.
+
+  function handleWaterInteraction() {
+    if (gameOver || !gameStarted || !thirstyTrainer) return false;
+    const now = performance.now();
+    if (!waterBottleCarried) {
+      const d = Math.hypot(goose.x - waterLocker.x, goose.y - waterLocker.y);
+      if (d <= waterLocker.radius) {
+        waterBottleCarried = true;
+        waterPrompt.text = 'BRING WATER';
+        waterPrompt.until = now + 1800;
+        return true;
+      }
+      return false;
+    }
+
+    const target = trainerWaterTargets[thirstyTrainer];
+    const d = Math.hypot(goose.x - target.x, goose.y - target.y);
+    if (d <= target.radius) {
+      const name = thirstyTrainer;
+      thirstyTrainer = null;
+      waterBottleCarried = false;
+      thirstAbsentSeconds = 0;
+      waterPrompt.text = `${name.toUpperCase()} THANKS YOU FOR THE WATER!`;
+      waterPrompt.until = now + 2000;
+      return true;
+    }
+    return false;
+  }
+
+  function honk() {
+    if (gameOver) return;
+    const now = performance.now();
+    // The same honk button handles the water event when standing at the locker
+    // or beside the thirsty trainer. Elsewhere, honking keeps its normal behavior.
+    if (thirstyTrainer && handleWaterInteraction()) {
+      goose.honkUntil = now + 520;
+      honkTextUntil = now + 850;
+      return;
+    }
+    // The visitor only reacts when the goose approaches her position at the
+    // bottom-left counter. Honks from elsewhere do not reset her countdown.
+    const visitorDistance = Math.hypot(goose.x - 76, goose.y - 850);
+    const visitorHonkRadius = 185;
+    if (visitorPresent && visitorDistance <= visitorHonkRadius) {
+      visitorPresent = false;
+      visitorCountdown = 7;
+      visitorAbsentSeconds = 0;
+      score += 100; // Bonus for successfully honking the visitor away at close range.
+      goose.honkUntil = now + 520;
+      honkTextUntil = now + 850;
+      honkPrompt.text = '';
+      honkPrompt.until = 0;
+      // A successful close-range honk also plays the normal honk sound below.
+    }
+    goose.honkUntil = now + 520;
+    honkTextUntil = now + 850;
+    honkPrompt.text = '';
+    honkPrompt.until = 0;
+
+    const targets = [
+      { name: 'Gambit', character: athlete, interaction: trainerInteraction, updateHud: updateAthleteHud },
+      { name: 'Aryadne', character: aryadne, interaction: aryadneInteraction, updateHud: updateAryadneHud },
+      { name: 'Arya', character: arya, interaction: aryaInteraction, updateHud: updateAryaHud }
+    ].map(target => ({
+      ...target,
+      distance: Math.hypot(
+        goose.x - target.interaction.x,
+        goose.y - target.interaction.y
+      )
+    })).filter(target => target.distance <= target.interaction.radius)
+      .sort((a, b) => a.distance - b.distance);
+
+    const target = targets[0];
+    if (target) {
+      const character = target.character;
+      const before = character.stamina;
+      character.stamina = Math.min(100, character.stamina + target.interaction.staminaPerHonk);
+      const restored = Math.round(character.stamina - before);
+
+      // Five consecutive qualifying honks while stamina is above 90%
+      // trigger an independent five-second training burst for any trainer.
+      if (character.boostTimer !== undefined) {
+        if (character.boostTimer <= 0) {
+          if (before > 90) {
+            character.honkStreak = (character.honkStreak || 0) + 1;
+            if (character.honkStreak >= 5) {
+              character.boostTimer = 5;
+              character.honkStreak = 0;
+              score += 10 * Math.pow(2, character.level); // One-time bonus for successfully activating a boost.
+              character.feedbackText = 'POWER BOOST! · 5s';
+            } else {
+              character.feedbackText = `BOOST ${character.honkStreak}/5`;
+            }
+          } else {
+            character.honkStreak = 0;
+            character.feedbackText = restored > 0 ? `+${restored} STAMINA` : 'STAMINA FULL';
+          }
+        } else {
+          character.feedbackText = `POWER BOOST! · ${character.boostTimer.toFixed(1)}s`;
+        }
+      } else {
+        character.feedbackText = restored > 0 ? `+${restored} STAMINA` : 'STAMINA FULL';
+      }
+      character.feedbackUntil = now + 1050;
+
+      // A nearby honk restarts only the trainer who received it.
+      if (character.enabled && character.state === 'exhausted' && character.stamina > 0) {
+        if (character === aryadne) {
+          // Restart Aryadne from the bottom position, just like Gambit resumes lifting from rest.
+          aryadneAnimation.progress = 0;
+          aryadneAnimation.frameIndex = 2;
+          aryadneAnimation.holdTimer = 0.65;
+          aryadneAnimation.resumeState = 'bottomHold';
+          aryadne.state = 'bottomHold';
+        } else if (character === arya) {
+          character.state = 'running';
+          character.resumeState = 'running';
+        } else {
+          character.state = 'lifting';
+        }
+      }
+      target.updateHud();
+    } else {
+      honkPrompt.text = visitorPresent ? 'GET CLOSER TO THE VISITOR' : 'GET CLOSER TO A TRAINER';
+      honkPrompt.until = now + 1050;
+    }
+
+    // A short playful two-tone honk synthesized locally; no audio files required.
+    try {
+      audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(420, t);
+      osc.frequency.exponentialRampToValueAtTime(210, t + 0.18);
+      osc.frequency.setValueAtTime(310, t + 0.2);
+      osc.frequency.exponentialRampToValueAtTime(170, t + 0.42);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.12, t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.5);
+    } catch (_) {}
+  }
+
+  function pointInPolygon(x, y, points) {
+    let inside = false;
+    for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+      const [xi, yi] = points[i];
+      const [xj, yj] = points[j];
+      const crosses = ((yi > y) !== (yj > y)) &&
+        (x < (xj - xi) * (y - yi) / ((yj - yi) || 0.00001) + xi);
+      if (crosses) inside = !inside;
+    }
+    return inside;
+  }
+
+  function distanceToSegment(px, py, ax, ay, bx, by) {
+    const vx = bx - ax, vy = by - ay;
+    const lengthSq = vx * vx + vy * vy;
+    const t = lengthSq ? Math.max(0, Math.min(1, ((px-ax)*vx + (py-ay)*vy) / lengthSq)) : 0;
+    const dx = px - (ax + t * vx), dy = py - (ay + t * vy);
+    return Math.hypot(dx, dy);
+  }
+
+  // Treat the goose's feet as a small circle. This prevents its large sprite
+  // from getting stuck when its head or wings visually overlap an object.
+  function circleHitsPolygon(x, y, radius, points) {
+    if (pointInPolygon(x, y, points)) return true;
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i], b = points[(i + 1) % points.length];
+      if (distanceToSegment(x, y, a[0], a[1], b[0], b[1]) < radius) return true;
+    }
+    return false;
+  }
+
+  function canMoveTo(x, y) {
+    if (x < 14 || x > 1658 || y < 14 || y > 927) return false;
+    return !collisionZones.some(zone => circleHitsPolygon(x, y, goose.radius, zone.points));
+  }
+
+
+  function drawCenterMachine() {
+    if (centerMachineImg.complete && centerMachineImg.naturalWidth) {
+      ctx.drawImage(centerMachineImg, centerMachine.x, centerMachine.y,
+        centerMachine.width, centerMachine.height);
+    }
+  }
+
+  function drawMachineLeft(time) {
+    const isLevel5 = athlete.level >= 5;
+    const isLevel4 = athlete.level === 4;
+    const isLevel3 = athlete.level === 3;
+    const isLevel2 = athlete.level === 2;
+    const poseSet = isLevel5 ? machinePoseImgsL5
+      : (isLevel4 ? machinePoseImgsL4
+      : (isLevel3 ? machinePoseImgsL3
+      : (isLevel2 ? machinePoseImgsL2 : machinePoseImgsL1)));
+    const pose = poseSet[athlete.frameIndex] || poseSet[0];
+    if (!pose || !pose.complete || !pose.naturalWidth) return;
+    if (isLevel4 && (!level4StaticBaseImg.complete || !level4StaticBaseImg.naturalWidth)) return;
+    if (isLevel5 && (!level5StaticBaseImg.complete || !level5StaticBaseImg.naturalWidth)) return;
+
+    const drawCurrentPose = () => {
+      if (isLevel5) {
+        ctx.drawImage(
+          level5StaticBaseImg,
+          level3MachinePlacement.x,
+          level3MachinePlacement.y,
+          level3MachinePlacement.width,
+          level3MachinePlacement.height
+        );
+        ctx.drawImage(
+          pose,
+          level3MachinePlacement.x,
+          level3MachinePlacement.y,
+          level3MachinePlacement.width,
+          level3MachinePlacement.height
+        );
+      } else if (isLevel4) {
+        ctx.drawImage(
+          level4StaticBaseImg,
+          level3MachinePlacement.x,
+          level3MachinePlacement.y,
+          level3MachinePlacement.width,
+          level3MachinePlacement.height
+        );
+        ctx.drawImage(
+          pose,
+          level3MachinePlacement.x,
+          level3MachinePlacement.y,
+          level3MachinePlacement.width,
+          level3MachinePlacement.height
+        );
+      } else if (isLevel3) {
+        // Each Level 3 pose is a complete sprite (character + machine), so no
+        // static-base/leg-overlay seam can appear between animation frames.
+        ctx.drawImage(
+          pose,
+          level3MachinePlacement.x,
+          level3MachinePlacement.y,
+          level3MachinePlacement.width,
+          level3MachinePlacement.height
+        );
+      } else if (isLevel2) {
+        ctx.drawImage(
+          pose,
+          level2SourceRect.x, level2SourceRect.y,
+          level2SourceRect.width, level2SourceRect.height,
+          leftMachine.x, leftMachine.y,
+          leftMachine.width, leftMachine.height
+        );
+      } else {
+        ctx.drawImage(pose, leftMachine.x, leftMachine.y, leftMachine.width, leftMachine.height);
+      }
+    };
+
+    drawCurrentPose();
+
+    // Three-pulse white flash whenever Gambit unlocks a new visual level.
+    if (athlete.levelFlashUntil > time) {
+      const elapsed = time - athlete.levelFlashStart;
+      const duration = athlete.levelFlashUntil - athlete.levelFlashStart;
+      const pulse = Math.max(0, Math.sin((elapsed / duration) * Math.PI * 6));
+      const strength = pulse * 0.88;
+      if (strength > 0.015) {
+        ctx.save();
+        ctx.globalAlpha = strength;
+        ctx.filter = 'brightness(0) invert(1)';
+        drawCurrentPose();
+        ctx.restore();
+      }
+    }
+  }
+  function updateAthlete(dt) {
+    // Gambit receives the same five-second honk boost as the other trainers.
+    athlete.boostTimer = Math.max(0, athlete.boostTimer - dt);
+    const boostMultiplier = athlete.boostTimer > 0 ? 2 : 1;
+    const liftCostPerFullRep = 16 * (1 + 0.20 * (athlete.level - 1)) * boostMultiplier;
+    const liftBaseSpeed = 1.55 * boostMultiplier;
+    const loweringSpeed = 1.60 * boostMultiplier;
+
+    if (!athlete.enabled) {
+      // Pausing lowers the weights safely, but does not restore stamina.
+      if (athlete.progress > 0) {
+        athlete.state = 'lowering';
+        const drop = Math.min(athlete.progress, loweringSpeed * dt);
+        athlete.progress -= drop;
+        if (athlete.progress <= 0.001) {
+          athlete.progress = 0;
+          athlete.state = 'paused';
+        }
+      } else {
+        athlete.progress = 0;
+        athlete.state = 'paused';
+      }
+    } else {
+      switch (athlete.state) {
+        case 'paused':
+          athlete.state = athlete.stamina > 0 ? 'lifting' : 'exhausted';
+          break;
+
+        case 'lifting': {
+          if (athlete.stamina <= 0.05) {
+            athlete.stamina = 0;
+            athlete.state = athlete.progress > 0 ? 'lowering' : 'exhausted';
+            break;
+          }
+
+          const staminaFactor = athlete.stamina / 100;
+          const rise = Math.min(1 - athlete.progress, liftBaseSpeed * staminaFactor * dt);
+          athlete.progress += rise;
+          athlete.stamina = Math.max(0, athlete.stamina - rise * liftCostPerFullRep * (thirstyTrainer === 'Gambit' ? 1.5 : 1));
+
+          if (athlete.progress >= 0.999) {
+            athlete.progress = 1;
+            athlete.state = 'holding';
+            athlete.holdTimer = 0.20 / boostMultiplier;
+          } else if (athlete.stamina <= 0.05) {
+            athlete.stamina = 0;
+            athlete.state = 'lowering';
+          }
+          break;
+        }
+
+        case 'holding':
+          athlete.holdTimer -= dt;
+          if (athlete.holdTimer <= 0) athlete.state = 'lowering';
+          break;
+
+        case 'lowering': {
+          const drop = Math.min(athlete.progress, loweringSpeed * dt);
+          athlete.progress -= drop;
+          if (athlete.progress <= 0.001) {
+            athlete.progress = 0;
+            athlete.state = athlete.stamina > 0.05 ? 'lifting' : 'exhausted';
+            if (athlete.state === 'exhausted') athlete.stamina = 0;
+          }
+          break;
+        }
+
+        case 'exhausted':
+          // She remains in the resting pose until a nearby honk restores stamina.
+          athlete.progress = 0;
+          athlete.stamina = 0;
+          break;
+      }
+    }
+
+    // Long-term training progress is separate from the current lifting repetition.
+    // Gain is stamina-dependent and only applies while training is enabled.
+    if (athlete.enabled && athlete.level < athlete.maxLevel && athlete.stamina >= 25 && athlete.state !== 'exhausted') {
+      const levelProgressRate = athlete.stamina >= 50 ? 2 : 1; // percentage points per second
+      const progressMultiplier = athlete.boostTimer > 0 ? 3 : 1;
+      athlete.levelProgress += levelProgressRate * progressMultiplier * dt;
+      while (athlete.levelProgress >= 100 && athlete.level < athlete.maxLevel) {
+        athlete.levelProgress -= 100;
+        athlete.level += 1;
+
+        if (athlete.level === 2 || athlete.level === 3 || athlete.level === 4 || athlete.level === 5) {
+          const now = performance.now();
+          athlete.levelFlashStart = now;
+          athlete.levelFlashUntil = now + 900;
+          athlete.levelUpTextUntil = now + 1800;
+          athlete.feedbackText = '';
+        }
+      }
+    }
+
+    athlete.progress = Math.max(0, Math.min(1, athlete.progress));
+    athlete.stamina = Math.max(0, Math.min(100, athlete.stamina));
+    athlete.levelProgress = athlete.level >= athlete.maxLevel
+      ? 100
+      : Math.max(0, Math.min(99.999, athlete.levelProgress));
+    athlete.frameIndex = Math.max(0, Math.min(3, Math.round(athlete.progress * 3)));
+
+    athleteHudTimer += dt;
+    if (athleteHudTimer >= 0.08) {
+      athleteHudTimer = 0;
+      updateAthleteHud();
+    }
+  }
+
+  function updateAthleteHud() {
+    const staminaValue = document.getElementById('staminaValue');
+    const progressValue = document.getElementById('progressValue');
+    const progressCaption = document.getElementById('progressCaption');
+    const staminaFill = document.getElementById('staminaFill');
+    const progressFill = document.getElementById('progressFill');
+    const stateLabel = document.getElementById('liftState');
+
+    if (staminaValue) staminaValue.textContent = Math.round(athlete.stamina) + '%';
+    if (progressValue) progressValue.textContent = athlete.level >= athlete.maxLevel ? 'MAX' : Math.floor(athlete.levelProgress) + '%';
+    if (progressCaption) progressCaption.textContent = athlete.level >= athlete.maxLevel
+      ? `MAX LEVEL · LVL ${athlete.level}`
+      : `NEXT LEVEL · LVL ${athlete.level} → ${athlete.level + 1}`;
+    if (staminaFill) staminaFill.style.width = athlete.stamina + '%';
+    if (progressFill) progressFill.style.width = (athlete.level >= athlete.maxLevel ? 100 : athlete.levelProgress) + '%';
+
+    if (stateLabel) {
+      if (athlete.levelUpTextUntil > performance.now()) stateLabel.textContent = `LEVEL UP! · LEVEL ${athlete.level}`;
+      else if (athlete.boostTimer > 0) stateLabel.textContent = `POWER BOOST · ${athlete.boostTimer.toFixed(1)}s`;
+      else if (!athlete.enabled) stateLabel.textContent = athlete.progress > 0 ? 'FINISHING REP · PAUSED' : 'PAUSED';
+      else if (athlete.state === 'exhausted') stateLabel.textContent = 'WAITING FOR A HONK';
+      else if (athlete.state === 'holding') stateLabel.textContent = 'HOLDING';
+      else if (athlete.state === 'lowering') stateLabel.textContent = 'LOWERING';
+      else if (athlete.stamina > 70) stateLabel.textContent = 'LIFTING · FAST';
+      else if (athlete.stamina > 40) stateLabel.textContent = 'LIFTING · STEADY';
+      else stateLabel.textContent = 'LIFTING · SLOW';
+    }
+  }
+
+  function updateAryadne(dt) {
+    // A honk-triggered burst doubles training speed and stamina use for five seconds.
+    aryadne.boostTimer = Math.max(0, aryadne.boostTimer - dt);
+    const boostMultiplier = aryadne.boostTimer > 0 ? 2 : 1;
+    // Her four whole-sprite frames represent: top, lowering, bottom, rising.
+    const liftBaseSpeed = 2.10 * boostMultiplier;
+    const loweringSpeed = 2.00 * boostMultiplier;
+    const topHoldDuration = 0.65 / boostMultiplier;
+    const bottomHoldDuration = 0.65 / boostMultiplier;
+
+    if (!aryadne.enabled) {
+      // Freeze the current pose and timer; resume the same phase when training restarts.
+      if (aryadne.state !== 'paused') aryadneAnimation.resumeState = aryadne.state;
+      aryadne.state = 'paused';
+    } else {
+      if (aryadne.state === 'paused') {
+        aryadne.state = aryadneAnimation.resumeState || (aryadneAnimation.progress >= 1 ? 'holding' : 'lifting');
+      }
+
+      switch (aryadne.state) {
+        case 'holding':
+          aryadneAnimation.holdTimer -= dt;
+          if (aryadneAnimation.holdTimer <= 0) {
+            aryadneAnimation.holdTimer = 0;
+            aryadne.state = 'lowering';
+          }
+          break;
+
+        case 'lowering': {
+          const drop = Math.min(aryadneAnimation.progress, loweringSpeed * dt);
+          aryadneAnimation.progress -= drop;
+          if (aryadneAnimation.progress <= 0.001) {
+            aryadneAnimation.progress = 0;
+            if (aryadne.stamina > 0.05) {
+              aryadne.state = 'bottomHold';
+              aryadneAnimation.holdTimer = bottomHoldDuration;
+            } else {
+              aryadne.stamina = 0;
+              aryadne.state = 'exhausted';
+            }
+          }
+          break;
+        }
+
+        case 'bottomHold':
+          aryadneAnimation.holdTimer -= dt;
+          if (aryadneAnimation.holdTimer <= 0) {
+            aryadneAnimation.holdTimer = 0;
+            if (aryadne.stamina > 0.05) {
+              aryadne.state = 'lifting';
+            } else {
+              aryadne.stamina = 0;
+              aryadne.state = 'exhausted';
+            }
+          }
+          break;
+
+        case 'lifting': {
+          if (aryadne.stamina <= 0.05) {
+            aryadne.stamina = 0;
+            aryadne.state = aryadneAnimation.progress > 0.001 ? 'lowering' : 'exhausted';
+            break;
+          }
+
+          // Keep the lift slower at low stamina, but cap the slowdown so the
+          // rising pose cannot dominate the cycle. Stamina still drains continuously.
+          const staminaRatio = aryadne.stamina / 100;
+          const staminaFactor = 0.65 + 0.35 * staminaRatio;
+          const rise = Math.min(1 - aryadneAnimation.progress, liftBaseSpeed * staminaFactor * dt);
+          aryadneAnimation.progress += rise;
+          const levelDrainMultiplier = 1 + 0.20 * (aryadne.level - 1);
+          aryadne.stamina = Math.max(0, aryadne.stamina - rise * 16 * levelDrainMultiplier * (thirstyTrainer === 'Aryadne' ? 1.5 : 1));
+
+          if (aryadneAnimation.progress >= 0.999) {
+            aryadneAnimation.progress = 1;
+            aryadne.state = 'holding';
+            aryadneAnimation.holdTimer = topHoldDuration;
+          } else if (aryadne.stamina <= 0.05) {
+            aryadne.stamina = 0;
+            aryadne.state = 'lowering';
+          }
+          break;
+        }
+
+        case 'exhausted':
+          aryadneAnimation.progress = 0;
+          aryadneAnimation.holdTimer = 0;
+          aryadne.stamina = 0;
+          break;
+      }
+    }
+
+    // Keep the four visual poses tied to actual movement phases. Each transitional
+    // frame lasts for the duration of its movement, not an arbitrary cycle slice.
+    if (aryadne.state !== 'paused') {
+      const frameByState = {
+        holding: 0,   // Top / lockout
+        lowering: 1,  // Lowering
+        bottomHold: 2,// Bottom position
+        lifting: 3,   // Rising
+        exhausted: 2
+      };
+      if (frameByState[aryadne.state] !== undefined) {
+        aryadneAnimation.frameIndex = frameByState[aryadne.state];
+      }
+    }
+
+    // Long-term training progress is independent of the current repetition.
+    if (aryadne.enabled && aryadne.level < aryadne.maxLevel && aryadne.stamina >= 25 && aryadne.state !== 'exhausted') {
+      const rate = aryadne.stamina >= 50 ? 2 : 1;
+      const multiplier = 1;
+      aryadne.levelProgress += rate * multiplier * (aryadne.boostTimer > 0 ? 3 : 1) * dt;
+      if (aryadne.levelProgress >= 100) {
+        const unlockedLevel = Math.min(aryadne.maxLevel, aryadne.level + 1);
+        aryadne.level = unlockedLevel;
+        aryadne.levelProgress = unlockedLevel >= aryadne.maxLevel ? 100 : 0;
+        aryadne.levelUpTextUntil = performance.now() + 1800;
+        aryadne.feedbackText = `LEVEL ${unlockedLevel} UNLOCKED!`;
+        aryadne.feedbackUntil = performance.now() + 1800;
+      }
+    }
+
+    aryadne.stamina = Math.max(0, Math.min(100, aryadne.stamina));
+    aryadneAnimation.progress = Math.max(0, Math.min(1, aryadneAnimation.progress));
+    if (aryadne.level >= aryadne.maxLevel) aryadne.levelProgress = 100;
+
+    aryadneHudTimer += dt;
+    if (aryadneHudTimer >= 0.08) {
+      aryadneHudTimer = 0;
+      updateAryadneHud();
+    }
+  }
+
+  function updateAryadneHud() {
+    const staminaValue = document.getElementById('aryadneStaminaValue');
+    const progressValue = document.getElementById('aryadneProgressValue');
+    const progressCaption = document.getElementById('aryadneProgressCaption');
+    const staminaFill = document.getElementById('aryadneStaminaFill');
+    const progressFill = document.getElementById('aryadneProgressFill');
+    const stateLabel = document.getElementById('aryadneLiftState');
+
+    if (staminaValue) staminaValue.textContent = Math.round(aryadne.stamina) + '%';
+    if (progressValue) progressValue.textContent = aryadne.level >= aryadne.maxLevel ? 'MAX' : Math.floor(aryadne.levelProgress) + '%';
+    if (progressCaption) progressCaption.textContent = aryadne.level >= aryadne.maxLevel
+      ? `MAX LEVEL · LVL ${aryadne.level}`
+      : `NEXT LEVEL · LVL ${aryadne.level} → ${aryadne.level + 1}`;
+    if (staminaFill) staminaFill.style.width = aryadne.stamina + '%';
+    if (progressFill) progressFill.style.width = aryadne.levelProgress + '%';
+
+    if (stateLabel) {
+      if (aryadne.levelUpTextUntil > performance.now()) stateLabel.textContent = `LEVEL UP! · LEVEL ${aryadne.level}`;
+      else if (aryadne.boostTimer > 0) stateLabel.textContent = `POWER BOOST · ${aryadne.boostTimer.toFixed(1)}s`;
+      else if (!aryadne.enabled) stateLabel.textContent = 'PAUSED';
+      else if (aryadne.state === 'exhausted') stateLabel.textContent = 'WAITING FOR A HONK';
+      else if (aryadne.state === 'holding') stateLabel.textContent = 'TOP HOLD';
+      else if (aryadne.state === 'lowering') stateLabel.textContent = 'LOWERING';
+      else if (aryadne.state === 'bottomHold') stateLabel.textContent = 'BOTTOM HOLD';
+      else if (aryadne.state === 'lifting' && aryadne.stamina > 70) stateLabel.textContent = 'LIFTING · FAST';
+      else if (aryadne.state === 'lifting' && aryadne.stamina > 35) stateLabel.textContent = 'LIFTING · STEADY';
+      else if (aryadne.state === 'lifting') stateLabel.textContent = 'LIFTING · SLOW';
+      else stateLabel.textContent = 'PAUSED';
+    }
+  }
+
+  function updateArya(dt) {
+    // A honk-triggered burst doubles training speed and stamina use for five seconds.
+    arya.boostTimer = Math.max(0, arya.boostTimer - dt);
+    const boostMultiplier = arya.boostTimer > 0 ? 2 : 1;
+    // Treadmill stamina drain doubles during the burst.
+    const staminaDrainPerSecond = 7 * (1 + 0.20 * (arya.level - 1)) * boostMultiplier * (thirstyTrainer === 'Arya' ? 1.5 : 1);
+
+    if (!arya.enabled) {
+      if (arya.state !== 'paused') arya.resumeState = arya.state;
+      arya.state = 'paused';
+    } else {
+      if (arya.state === 'paused') arya.state = arya.resumeState || 'running';
+
+      if (arya.state === 'running') {
+        arya.stamina = Math.max(0, arya.stamina - staminaDrainPerSecond * dt);
+        if (arya.stamina <= 0.05) {
+          arya.stamina = 0;
+          arya.state = 'exhausted';
+        } else {
+          // The run cycle slows naturally as stamina falls, then stops at exhaustion.
+          const staminaRatio = arya.stamina / 100;
+          const speedFactor = 0.65 + 0.35 * staminaRatio;
+          silverRunner.frameClock += dt * speedFactor * boostMultiplier * 1000;
+          while (silverRunner.frameClock >= silverRunner.frameDuration) {
+            silverRunner.frameClock -= silverRunner.frameDuration;
+            const activeRunnerFrameCount = arya.level >= 5
+              ? silverRunnerLevel5PoseImgs.length
+              : (arya.level >= 4
+                  ? silverRunnerLevel4PoseImgs.length
+                  : (arya.level >= 3
+                      ? silverRunnerLevel3PoseImgs.length
+                      : (arya.level >= 2 ? silverRunnerLevel2PoseImgs.length : silverRunnerPoseImgs.length)));
+            silverRunner.frameIndex = (silverRunner.frameIndex + 1) % activeRunnerFrameCount;
+          }
+        }
+      }
+    }
+
+    if (arya.enabled && arya.level < arya.maxLevel && arya.stamina >= 25 && arya.state !== 'exhausted') {
+      const rate = arya.stamina >= 50 ? 2 : 1;
+      arya.levelProgress += rate * (arya.boostTimer > 0 ? 3 : 1) * dt;
+      while (arya.levelProgress >= 100 && arya.level < arya.maxLevel) {
+        arya.levelProgress -= 100;
+        arya.level += 1;
+        if (arya.level >= 3) {
+          silverRunner.frameIndex = 0;
+          silverRunner.frameClock = 0;
+        }
+        arya.levelUpTextUntil = performance.now() + 1800;
+        arya.feedbackText = `LEVEL ${arya.level} UNLOCKED!`;
+        arya.feedbackUntil = performance.now() + 1800;
+      }
+    }
+
+    arya.stamina = Math.max(0, Math.min(100, arya.stamina));
+    if (arya.level >= arya.maxLevel) arya.levelProgress = 100;
+    aryaHudTimer += dt;
+    if (aryaHudTimer >= 0.08) {
+      aryaHudTimer = 0;
+      updateAryaHud();
+    }
+  }
+
+  function updateAryaHud() {
+    const staminaValue = document.getElementById('aryaStaminaValue');
+    const progressValue = document.getElementById('aryaProgressValue');
+    const progressCaption = document.getElementById('aryaProgressCaption');
+    const staminaFill = document.getElementById('aryaStaminaFill');
+    const progressFill = document.getElementById('aryaProgressFill');
+    const stateLabel = document.getElementById('aryaRunState');
+
+    if (staminaValue) staminaValue.textContent = Math.round(arya.stamina) + '%';
+    if (progressValue) progressValue.textContent = arya.level >= arya.maxLevel ? 'MAX' : Math.floor(arya.levelProgress) + '%';
+    if (progressCaption) progressCaption.textContent = arya.level >= arya.maxLevel
+      ? `MAX LEVEL · LVL ${arya.level}`
+      : `NEXT LEVEL · LVL ${arya.level} → ${arya.level + 1}`;
+    if (staminaFill) staminaFill.style.width = arya.stamina + '%';
+    if (progressFill) progressFill.style.width = (arya.level >= arya.maxLevel ? 100 : arya.levelProgress) + '%';
+
+    if (stateLabel) {
+      let state = 'PAUSED';
+      if (arya.levelUpTextUntil > performance.now()) state = `LEVEL UP! · LVL ${arya.level}`;
+      else if (arya.boostTimer > 0) state = `POWER BOOST · ${arya.boostTimer.toFixed(1)}s`;
+      else if (!arya.enabled) state = 'PAUSED';
+      else if (arya.state === 'exhausted') state = 'WAITING FOR A HONK';
+      else if (arya.stamina > 70) state = 'RUNNING · FAST';
+      else if (arya.stamina > 35) state = 'RUNNING · STEADY';
+      else state = 'RUNNING · SLOW';
+      stateLabel.textContent = `${state} · LVL ${arya.level}`;
+    }
+  }
+
+  function benchpressAngle(a, b) {
+    return Math.atan2(b.y - a.y, b.x - a.x);
+  }
+
+  function benchpressAngleDelta(fromAngle, toAngle) {
+    let delta = toAngle - fromAngle;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    return delta;
+  }
+
+  function solveBenchpressElbow(shoulder, wrist, upperLength, foreLength, elbowSide) {
+    const dx = wrist.x - shoulder.x;
+    const dy = wrist.y - shoulder.y;
+    const rawDistance = Math.hypot(dx, dy);
+    const distance = Math.max(
+      Math.abs(upperLength - foreLength) + 0.0001,
+      Math.min(upperLength + foreLength - 0.0001, rawDistance)
+    );
+    const along = (upperLength * upperLength - foreLength * foreLength + distance * distance) / (2 * distance);
+    const height = Math.sqrt(Math.max(0, upperLength * upperLength - along * along));
+    const ux = dx / rawDistance;
+    const uy = dy / rawDistance;
+    const px = shoulder.x + along * ux;
+    const py = shoulder.y + along * uy;
+    const optionA = { x: px - height * uy, y: py + height * ux };
+    const optionB = { x: px + height * uy, y: py - height * ux };
+    if (elbowSide === 'left') return optionA.x < optionB.x ? optionA : optionB;
+    return optionA.x > optionB.x ? optionA : optionB;
+  }
+
+  function drawBenchpressLayerAtJoint(image, pivotFrom, pivotTo, angle) {
+    ctx.save();
+    ctx.translate(pivotTo.x, pivotTo.y);
+    ctx.rotate(angle);
+    ctx.translate(-pivotFrom.x, -pivotFrom.y);
+    ctx.drawImage(image, 0, 0, 1672, 941);
+    ctx.restore();
+  }
+
+
+  function drawSilverRunner(time) {
+    // The full-scene transparent layer preserves the treadmill's perspective.
+    // Arya's independent stamina state controls the run-cycle clock.
+    const frameIndex = silverRunner.frameIndex;
+    const poseSet = arya.level >= 5
+      ? silverRunnerLevel5PoseImgs
+      : (arya.level >= 4
+          ? silverRunnerLevel4PoseImgs
+          : (arya.level >= 3
+              ? silverRunnerLevel3PoseImgs
+              : (arya.level >= 2 ? silverRunnerLevel2PoseImgs : silverRunnerPoseImgs)));
+    const pose = poseSet[frameIndex];
+    if (!pose || !pose.complete || !pose.naturalWidth) return;
+    ctx.drawImage(pose, 0, 0, canvas.width, canvas.height);
+  }
+
+  function drawRightBenchpress() {
+    // Aryadne uses her own four-frame sprite set and her own level, never Gambit's.
+    const poseSet = aryadne.level >= 5
+      ? aryadneLevel5PoseImgs
+      : (aryadne.level >= 4
+          ? aryadneLevel4PoseImgs
+          : (aryadne.level >= 3
+              ? aryadneLevel3PoseImgs
+              : (aryadne.level >= 2 ? aryadneLevel2PoseImgs : aryadneLevel1PoseImgs)));
+    const frameIndex = Math.max(
+      0,
+      Math.min(poseSet.length - 1, aryadneAnimation.frameIndex || 0)
+    );
+    const pose = poseSet[frameIndex];
+
+    if (pose && pose.complete && pose.naturalWidth > 0) {
+      ctx.drawImage(
+        pose,
+        rightBenchpress.x,
+        rightBenchpress.y,
+        rightBenchpress.width,
+        rightBenchpress.height
+      );
+    } else {
+      // Loading fallback: keep the current Level-1 pose available while a level set loads.
+      const fallback = aryadneLevel1PoseImgs[0] || benchpressTraineeImg;
+      if (fallback && fallback.complete && fallback.naturalWidth > 0) {
+        ctx.drawImage(
+          fallback,
+          rightBenchpress.x,
+          rightBenchpress.y,
+          rightBenchpress.width,
+          rightBenchpress.height
+        );
+      }
+    }
+  }
+
+  function drawGoose(time) {
+    const h = 176; // 20% smaller than the previous 220px render height.
+    const bob = goose.moving ? Math.sin(time/65)*2.5 : Math.sin(time/360)*2;
+    goose.bob = bob;
+
+    // Ground shadow belongs to the goose's world layer.
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = '#17121b';
+    ctx.beginPath();
+    ctx.ellipse(goose.x, goose.y+3, 54, 15, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    // The supplied goose.png remains the canonical standing/default sprite.
+    // Open-beak artwork is used only while honking and standing still. Left and
+    // right have separate sprites so neither pose is mirrored or distorted.
+    let sprite = gooseImg;
+    let flipSprite = !goose.moving && goose.facing < 0;
+    const standingHonk = !goose.moving && time < goose.honkUntil;
+    if (goose.moving) {
+      if (goose.direction === 'down') {
+        sprite = gooseWalkDownImgs[goose.walkFrame % 3];
+      } else if (goose.direction === 'up') {
+        sprite = gooseWalkUpImgs[goose.walkFrame % 3];
+      } else {
+        sprite = gooseWalkRightImgs[goose.walkFrame % 3];
+        flipSprite = goose.direction === 'left';
+      }
+    } else if (standingHonk) {
+      sprite = goose.facing < 0 ? gooseHonkLeftImg : gooseHonkRightImg;
+      flipSprite = false;
+    }
+    if (sprite && sprite.complete && sprite.naturalWidth) {
+      // The honk artwork reads too wide beside the canonical idle goose.
+      // Keep its height unchanged and compress only its horizontal render scale.
+      const honkWidthCorrection = standingHonk ? 0.86 : 1;
+      const w = h * sprite.naturalWidth / sprite.naturalHeight * honkWidthCorrection;
+      ctx.save();
+      ctx.translate(goose.x, goose.y + bob);
+      if (flipSprite) ctx.scale(-1,1);
+      ctx.drawImage(sprite, -w/2, -h, w, h);
+      ctx.restore();
+    }
+  }
+
+  function drawHonkOverlay(time) {
+    const isHonk = time < goose.honkUntil;
+    if (isHonk) {
+      ctx.save();
+      ctx.font = '900 48px system-ui';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 8; ctx.strokeStyle = '#55233f';
+      ctx.strokeText('HONK!', goose.x+28, goose.y-230);
+      ctx.fillStyle = '#ffe45c';
+      ctx.fillText('HONK!', goose.x+28, goose.y-230);
+      ctx.font = 'bold 34px system-ui';
+      ctx.fillText(')))', goose.x+105, goose.y-265);
+      ctx.restore();
+    }
+    if (time < honkTextUntil && !isHonk) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0,(honkTextUntil-time)/330);
+      ctx.font='bold 34px system-ui';
+      ctx.textAlign='center';
+      ctx.fillStyle='#ffdc63';
+      ctx.fillText('HONK!',goose.x+25,goose.y-225);
+      ctx.restore();
+    }
+  }
+
+  function drawAthleteFeedback(time) {
+    if (!athlete.feedbackText || time >= athlete.feedbackUntil) return;
+    ctx.save();
+    ctx.font = '800 25px system-ui';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#301e2b';
+    ctx.strokeText(
+      athlete.feedbackText,
+      athlete.feedbackAtTrainer ? trainerInteraction.x : goose.x,
+      athlete.feedbackAtTrainer ? leftMachine.y - 20 : goose.y - 250
+    );
+    ctx.fillStyle = athlete.feedbackAtTrainer ? '#8ff0b2' : '#ffe78a';
+    ctx.fillText(
+      athlete.feedbackText,
+      athlete.feedbackAtTrainer ? trainerInteraction.x : goose.x,
+      athlete.feedbackAtTrainer ? leftMachine.y - 20 : goose.y - 250
+    );
+    ctx.restore();
+  }
+
+  function drawAryadneFeedback(time) {
+    if (!aryadne.feedbackText || time >= aryadne.feedbackUntil) return;
+    ctx.save();
+    ctx.font = '800 25px system-ui';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#301e2b';
+    ctx.strokeText(aryadne.feedbackText, 1170, 438);
+    ctx.fillStyle = '#8ff0b2';
+    ctx.fillText(aryadne.feedbackText, 1170, 438);
+    ctx.restore();
+  }
+
+  function drawAryadneLevelUpLabel(time) {
+    if (aryadne.levelUpTextUntil <= time) return;
+    const alpha = Math.min(1, (aryadne.levelUpTextUntil - time) / 350);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = '900 30px system-ui';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#40223a';
+    ctx.strokeText('LEVEL UP!', 1170, 438);
+    ctx.fillStyle = '#ffe78a';
+    ctx.fillText('LEVEL UP!', 1170, 438);
+    ctx.restore();
+  }
+
+  function drawAryaFeedback(time) {
+    if (!arya.feedbackText || time >= arya.feedbackUntil) return;
+    ctx.save();
+    ctx.font = '800 25px system-ui';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#202b38';
+    ctx.strokeText(arya.feedbackText, 1375, 115);
+    ctx.fillStyle = '#bfe7ff';
+    ctx.fillText(arya.feedbackText, 1375, 115);
+    ctx.restore();
+  }
+
+  function drawAryaLevelUpLabel(time) {
+    if (arya.levelUpTextUntil <= time) return;
+    const alpha = Math.min(1, (arya.levelUpTextUntil - time) / 350);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = '900 30px system-ui';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#243345';
+    ctx.strokeText('LEVEL UP!', 1375, 115);
+    ctx.fillStyle = '#ffe78a';
+    ctx.fillText('LEVEL UP!', 1375, 115);
+    ctx.restore();
+  }
+
+  function drawHonkPrompt(time) {
+    if (!honkPrompt.text || time >= honkPrompt.until) return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, (honkPrompt.until - time) / 300);
+    ctx.font = '800 24px system-ui';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#301e2b';
+    ctx.strokeText(honkPrompt.text, goose.x, goose.y - 245);
+    ctx.fillStyle = '#ffe78a';
+    ctx.fillText(honkPrompt.text, goose.x, goose.y - 245);
+    ctx.restore();
+  }
+
+  function drawLevelUpLabel(time) {
+    if (athlete.levelUpTextUntil <= time) return;
+    const remaining = athlete.levelUpTextUntil - time;
+    const alpha = Math.min(1, remaining / 350);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = '900 30px system-ui';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#40223a';
+    ctx.strokeText('LEVEL UP!', leftMachine.x + leftMachine.width * 0.55, leftMachine.y - 20);
+    ctx.fillStyle = '#ffe78a';
+    ctx.fillText('LEVEL UP!', leftMachine.x + leftMachine.width * 0.55, leftMachine.y - 20);
+    ctx.restore();
+  }
+
+  function updateGameOver(dt) {
+    const trainers = [
+      { name: 'Gambit', character: athlete, panelId: 'gambitPanel' },
+      { name: 'Aryadne', character: aryadne, panelId: 'aryadnePanel' },
+      { name: 'Arya', character: arya, panelId: 'aryaPanel' }
+    ];
+    for (const trainer of trainers) {
+      const exhausted = trainer.character.stamina <= 0.001;
+      const panel = document.getElementById(trainer.panelId);
+      if (panel) panel.classList.toggle('exhausted-warning', exhausted);
+      exhaustionTimers[trainer.name] = exhausted
+        ? exhaustionTimers[trainer.name] + dt
+        : 0;
+      if (exhaustionTimers[trainer.name] >= 3 && !gameOver) {
+        triggerGameOver(trainer.name);
+        break;
+      }
+    }
+  }
+
+  function triggerGameOver(name) {
+    if (gameOver) return;
+    gameOver = true;
+    gameOverReason = name;
+    keys.clear();
+    goose.moving = false;
+    const message = document.getElementById('gameOverMessage');
+    if (message) message.textContent = name === 'The gym visitor' ? 'The visitor waited too long. The training session is over!' : `${name} ran out of stamina. The training session is over.`;
+    score = Math.floor(score);
+    if (score > highestScore) { highestScore = score; localStorage.setItem(highestScoreKey, String(highestScore)); }
+    document.getElementById('gameOverScore').textContent = `SCORE: ${score}  ·  BEST: ${highestScore}`;
+    document.getElementById('gameOverOverlay').classList.add('visible');
+  }
+
+  function drawGymVisitorClock(time) {
+    if (!visitorPresent) return;
+    // Large, easy-to-read urgency meter above the visitor. The red fill drains
+    // smoothly over the seven-second grace period; the exclamation badge remains visible.
+    const x = 10, y = 728, w = 132, h = 23;
+    const progress = Math.max(0, Math.min(1, visitorCountdown / 7));
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.72)'; ctx.shadowBlur = 9; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = '#211b2b'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 11); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    const inset = 4, innerW = (w - inset * 2) * progress;
+    if (innerW > 0) {
+      const gradient = ctx.createLinearGradient(x + inset, y, x + w - inset, y);
+      gradient.addColorStop(0, '#ff263f');
+      gradient.addColorStop(1, '#ff6b35');
+      ctx.fillStyle = gradient;
+      ctx.beginPath(); ctx.roundRect(x + inset, y + inset, innerW, h - inset * 2, 7); ctx.fill();
+    }
+    // Oversized warning badge at the right end of the bar.
+    const bx = x + w + 13, by = y + h / 2;
+    ctx.fillStyle = '#b90020'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(bx, by, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '900 24px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', bx, by + 1);
+    ctx.restore();
+  }
+
+  function drawWaterEvent(time) {
+    // Open-locker cue and glowing bottle appear only during an active rescue.
+    if (thirstyTrainer && !waterBottleCarried) {
+      const pulse = 0.72 + 0.28 * Math.sin(time / 180);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.shadowColor = '#54eaff'; ctx.shadowBlur = 22;
+      ctx.fillStyle = '#baf7ff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+      // Stylized glowing bottle in the lower pink locker compartment.
+      ctx.beginPath(); ctx.roundRect(202, 278, 25, 55, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#36c9f4'; ctx.fillRect(207, 288, 15, 35);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(209, 296, 4, 17);
+      ctx.fillStyle = '#e9fbff'; ctx.fillRect(207, 270, 15, 10);
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = 'rgba(20,18,34,.88)'; ctx.strokeStyle = '#75eaff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(155, 238, 122, 29, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d9fbff'; ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (!waterBottleCarried) ctx.fillText('WATER HERE', 216, 253);
+      ctx.restore();
+    }
+
+    if (thirstyTrainer) {
+      const pos = trainerWaterTargets[thirstyTrainer];
+      const x = pos.x, y = pos.y - (thirstyTrainer === 'Aryadne' ? 205 : 185);
+      ctx.save();
+      ctx.shadowColor = '#42dfff'; ctx.shadowBlur = 18;
+      ctx.fillStyle = 'rgba(14,24,42,.92)'; ctx.strokeStyle = '#9cf3ff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(x - 70, y - 28, 140, 56, 16); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      // Large droplet icon.
+      ctx.fillStyle = '#56dfff'; ctx.beginPath();
+      ctx.moveTo(x - 43, y - 18); ctx.bezierCurveTo(x - 62, y + 5, x - 60, y + 18, x - 43, y + 19);
+      ctx.bezierCurveTo(x - 26, y + 18, x - 24, y + 5, x - 43, y - 18); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 17px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('THIRSTY!', x - 18, y - 7);
+      ctx.font = 'bold 11px system-ui'; ctx.fillText('BRING WATER', x - 18, y + 12);
+      ctx.restore();
+    }
+
+    if (waterBottleCarried) {
+      // Small bottle carried beside the goose.
+      ctx.save(); ctx.translate(goose.x + 27, goose.y - 62); ctx.rotate(-0.18);
+      ctx.shadowColor = '#59e7ff'; ctx.shadowBlur = 12;
+      ctx.fillStyle = '#b9f5ff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-7, -15, 14, 30, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#29bfe9'; ctx.fillRect(-4, -7, 8, 17); ctx.fillStyle = '#fff'; ctx.fillRect(-4, -20, 8, 5);
+      ctx.restore();
+    }
+    if (waterPrompt.text && time < waterPrompt.until) {
+      ctx.save(); ctx.font = '900 17px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(25,15,35,.9)'; ctx.fillStyle = '#baf7ff';
+      ctx.strokeText(waterPrompt.text, canvas.width / 2, canvas.height - 44);
+      ctx.fillText(waterPrompt.text, canvas.width / 2, canvas.height - 44); ctx.restore();
+    }
+  }
+
+  function draw(time) {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if (bg.complete) ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+    // Simplified floor tiles replace the old detailed background in the redesigned front area.
+
+    // Background -> depth-sorted world objects. Smaller Y is farther away.
+    // The transparent machine sprite can now cover the goose when the goose is behind it.
+    const renderQueue = [
+      { depth: silverRunner.sortY, draw: () => drawSilverRunner(time) },
+      { depth: leftMachine.sortY, draw: () => drawMachineLeft(time) },
+      { depth: centerMachine.sortY, draw: () => drawCenterMachine() },
+      { depth: rightBenchpress.sortY, draw: () => drawRightBenchpress() },
+      { depth: goose.y, draw: () => drawGoose(time) }
+    ];
+    renderQueue.sort((a,b) => a.depth - b.depth);
+    renderQueue.forEach(item => item.draw());
+    // The visitor asset is a full-canvas transparent placement layer supplied by the user.
+    // Draw it at native scene coordinates so she appears at the exact bottom-left position.
+    // The sprite already contains the intended crop and should sit above the counter foreground.
+    // The foreground artwork remains above all ordinary world characters and machines.
+    if (frontGymForegroundImg.complete && frontGymForegroundImg.naturalWidth) ctx.drawImage(frontGymForegroundImg, 0, 0, canvas.width, canvas.height);
+    if (visitorPresent && gymVisitorImg.complete && gymVisitorImg.naturalWidth) ctx.drawImage(gymVisitorImg, 0, 0, canvas.width, canvas.height);
+    drawGymVisitorClock(time);
+    drawWaterEvent(time);
+
+    // Honk text is a screen-space effect and always stays visible.
+    drawHonkOverlay(time);
+    drawAthleteFeedback(time);
+    drawAryadneFeedback(time);
+    drawAryaFeedback(time);
+    drawHonkPrompt(time);
+    drawLevelUpLabel(time);
+    drawAryadneLevelUpLabel(time);
+    drawAryaLevelUpLabel(time);
+  }
+
+  function loop(t) {
+    const dt = Math.min((t-last)/1000 || 0, 0.04); last=t;
+    if (!gameStarted || gameOver) {
+      draw(t);
+      requestAnimationFrame(loop);
+      return;
+    }
+    sessionSeconds += dt;
+    if (visitorPresent) {
+      visitorCountdown -= dt;
+      if (visitorCountdown <= 0) triggerGameOver('The gym visitor');
+    } else {
+      visitorAbsentSeconds += dt;
+      const spawnChancePerSecond = Math.min(1, 0.01 * (1 + Math.floor(visitorAbsentSeconds / 5)));
+      // Convert per-second odds into a frame-rate-independent probability for this frame.
+      if (Math.random() < 1 - Math.pow(1 - spawnChancePerSecond, dt)) {
+        visitorPresent = true;
+        visitorCountdown = 7;
+        visitorAbsentSeconds = 0;
+      }
+    }
+    // Independent thirsty-trainer event. Spawn chance follows the visitor's exact escalation curve.
+    if (!thirstyTrainer) {
+      thirstAbsentSeconds += dt;
+      const thirstChancePerSecond = Math.min(1, 0.01 * (1 + Math.floor(thirstAbsentSeconds / 5)));
+      if (Math.random() < 1 - Math.pow(1 - thirstChancePerSecond, dt)) {
+        const candidates = [
+          { name: 'Gambit', character: athlete },
+          { name: 'Aryadne', character: aryadne },
+          { name: 'Arya', character: arya }
+        ].filter(item => item.character.enabled && item.character.stamina > 0.001 && item.character.state !== 'exhausted');
+        if (candidates.length) {
+          thirstyTrainer = candidates[Math.floor(Math.random() * candidates.length)].name;
+          thirstAbsentSeconds = 0;
+          waterPrompt.text = `${thirstyTrainer.toUpperCase()} IS THIRSTY · GET WATER`;
+          waterPrompt.until = performance.now() + 2600;
+        }
+      }
+    }
+
+    // Each enabled, non-exhausted trainer contributes points equal to their level per second.
+    // Paused or exhausted trainers do not generate points. Boost activation bonuses remain exponential.
+    const scoreRate = [athlete, aryadne, arya].reduce((total, trainer) => {
+      if (!trainer.enabled || trainer.stamina <= 0.001 || trainer.state === 'exhausted') return total;
+      return total + trainer.level;
+    }, 0);
+    score += scoreRate * dt;
+    document.getElementById('currentScore').textContent = `SCORE: ${Math.floor(score)}`;
+    let dx=0,dy=0;
+    if (keys.has('a')||keys.has('arrowleft')) dx--;
+    if (keys.has('d')||keys.has('arrowright')) dx++;
+    if (keys.has('w')||keys.has('arrowup')) dy--;
+    if (keys.has('s')||keys.has('arrowdown')) dy++;
+    goose.moving = !!(dx||dy);
+    if (goose.moving) {
+      const len=Math.hypot(dx,dy); dx/=len; dy/=len;
+      const boost=keys.has('shift')?1.55:1;
+      const moveX = dx * goose.speed * boost * dt;
+      const moveY = dy * goose.speed * boost * dt;
+      // Small substeps prevent tunnelling through thin collision edges.
+      const steps = Math.max(1, Math.ceil(Math.max(Math.abs(moveX), Math.abs(moveY)) / 6));
+      const stepX = moveX / steps, stepY = moveY / steps;
+      for (let i = 0; i < steps; i++) {
+        // Resolve axes separately so the goose can slide along equipment edges.
+        if (canMoveTo(goose.x + stepX, goose.y)) goose.x += stepX;
+        if (canMoveTo(goose.x, goose.y + stepY)) goose.y += stepY;
+      }
+      if (Math.abs(dx) > Math.abs(dy)) {
+        goose.direction = dx > 0 ? 'right' : 'left';
+        goose.facing = dx > 0 ? 1 : -1;
+      } else {
+        goose.direction = dy > 0 ? 'down' : 'up';
+      }
+      goose.walkFrame = Math.floor(t / 135) % 3;
+    }
+    updateAthlete(dt);
+    updateAryadne(dt);
+    updateArya(dt);
+    updateGameOver(dt);
+    draw(t);
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('keydown', e => {
+    if (gameOver) { e.preventDefault(); return; }
+    const k=e.key.toLowerCase();
+    if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+    keys.add(k);
+    if (k===' ' && !e.repeat) honk();
+  });
+  window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+  window.addEventListener('blur', () => keys.clear());
+  document.getElementById('honkButton').addEventListener('click', honk);
+  document.getElementById('restartButton').addEventListener('click', () => window.location.reload());
+  document.getElementById('titleHighestScore').textContent = String(highestScore);
+  document.getElementById('titlePlayButton').addEventListener('click', () => {
+    gameStarted = true;
+    sessionSeconds = 0;
+    document.getElementById('titleOverlay').classList.remove('visible');
+    document.body.classList.add('playing');
+    last = performance.now();
+  });
+  updateAthleteHud();
+  updateAryadneHud();
+  updateAryaHud();
+
+  bg.onload = () => requestAnimationFrame(loop);
+  if (bg.complete) requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

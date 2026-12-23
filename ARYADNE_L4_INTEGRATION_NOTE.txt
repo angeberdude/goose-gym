@@ -1,0 +1,15 @@
+Aryadne Level 4 integration — Prototype 6.24
+================================================
+
+Approved artwork: medium-definition Level-4 set.
+Four frames: top, lowering, bottom, rising.
+Canvas: 1672 x 941 px for every frame.
+Visible alpha bounds: x=969..1343, y=507..848 (exclusive upper bounds 1344,849).
+
+Implementation:
+- Aryadne's independent maxLevel is now 4.
+- When Aryadne reaches Level 4, drawRightBenchpress selects the Level-4 four-frame set.
+- Existing frameIndex and animation timing are reused; the complete sprite frames are swapped directly.
+- Level 1, 2 and 3 sprites are unchanged.
+- Gambit's systems, Aryadne's independent stamina, honk targeting, pause/test-speed controls,
+  collision geometry and station placement are unchanged.

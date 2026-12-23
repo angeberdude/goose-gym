@@ -1,0 +1,6 @@
+Arya Level 2 black-edge artifact cleanup
+
+Cleaned the outer alpha matte on all four Level 2 running sprites.
+Removed isolated transparent-background specks and contracted the outer matte by approximately 1.5 source pixels.
+Preserved the pose, frame order, 1672x941 canvas, character placement and 180ms animation timing.
+No gameplay logic or Level 1 art was changed.

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goose's Gym – Collision Map Editor</title>
+<style>
+:root{color-scheme:dark;--pink:#ec5b9c;--panel:#211b28;--line:#76516d}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#17151d;color:#fff;font:14px system-ui,Segoe UI,sans-serif}
+main{width:min(1200px,100%);margin:auto}
+h1{font-size:22px;margin:0 0 5px;color:#f17ab1}
+p{margin:0 0 14px;color:#d4c6d5}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{border:0;border-radius:7px;padding:9px 13px;color:white;background:linear-gradient(135deg,#ed5b9d,#a93473);font-weight:700;cursor:pointer}
+button.secondary{background:linear-gradient(135deg,#596b87,#37445e)}
+button.danger{background:linear-gradient(135deg,#a84c58,#71313e)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stage{width:100%;border:2px solid #a84c7e;border-radius:10px;overflow:hidden;background:#08070a}
+canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y}
+.info{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;color:#e3d5e4;font-size:12px}
+.status{color:#f5b5d3}
+.output{width:100%;min-height:180px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#100e14;color:#f3e7f0;font:12px ui-monospace,Consolas,monospace;white-space:pre;overflow:auto}
+.small{font-size:11px;color:#bdaebe}
+</style>
+</head>
+<body>
+<main>
+<h1>Collision Map Editor</h1>
+<p>Standalone tool – this does not modify the game. Click the map to draw collision polygons over the background and foreground overlay.</p>
+<div class="toolbar">
+  <button id="finish">FINISH POLYGON</button>
+  <button id="undo" class="secondary">UNDO POINT</button>
+  <button id="cancel" class="secondary">CANCEL CURRENT</button>
+  <button id="removeLast" class="danger">REMOVE LAST POLYGON</button>
+  <button id="clear" class="danger">CLEAR ALL</button>
+  <button id="export">EXPORT JSON</button>
+  <button id="copy" class="secondary">COPY JSON</button>
+</div>
+<div class="stage"><canvas id="map" width="1672" height="941"></canvas></div>
+<div class="info">
+  <span id="status" class="status">Loading map…</span>
+  <span>Image coordinates: 1672 × 941</span>
+  <span>Click to add corners · Finish with button or Enter</span>
+  <span>Undo with Backspace · Cancel with Escape</span>
+</div>
+<div class="small">Completed polygons are orange. The polygon currently being drawn is yellow. Exported coordinates are in the same image-pixel coordinate system used by the game collision map.</div>
+<textarea id="output" class="output" spellcheck="false" aria-label="Exported collision polygon JSON" placeholder="Your exported collision map will appear here."></textarea>
+</main>
+<script>
+(() => {
+  const canvas = document.getElementById('map');
+  const ctx = canvas.getContext('2d');
+  const status = document.getElementById('status');
+  const output = document.getElementById('output');
+  const bg = new Image();
+  const fg = new Image();
+  let ready = 0;
+  let polygons = [];
+  let current = [];
+
+  function imagesReady() {
+    ready++;
+    if (ready === 2) {
+      draw();
+      status.textContent = 'Map ready. Draw a polygon by clicking its corners.';
+    }
+  }
+  bg.onload = imagesReady;
+  fg.onload = imagesReady;
+  bg.onerror = () => status.textContent = 'Could not load assets/gym.png.';
+  fg.onerror = () => status.textContent = 'Could not load assets/front_gym_foreground.png.';
+  bg.src = 'assets/gym.png';
+  fg.src = 'assets/front_gym_foreground.png';
+
+  function drawPolygon(points, fill, stroke, close = true) {
+    if (!points.length) return;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    if (close && points.length >= 3) ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    if (close && points.length >= 3) ctx.fill();
+    ctx.stroke();
+    for (const [x,y] of points) {
+      ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2);
+      ctx.fillStyle = stroke; ctx.fill();
+      ctx.strokeStyle = '#211923'; ctx.lineWidth = 2; ctx.stroke();
+    }
+  }
+  function draw() {
+    if (ready === 2) {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+      ctx.drawImage(fg,0,0,canvas.width,canvas.height);
+      polygons.forEach((p,i) => drawPolygon(p, 'rgba(255,155,35,.30)', '#ffad35'));
+      drawPolygon(current, 'rgba(255,230,80,.12)', '#ffe66b', false);
+      if (current.length) {
+        const [x,y] = current[current.length-1];
+        ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2);
+        ctx.strokeStyle='#fff4a8'; ctx.lineWidth=2; ctx.stroke();
+      }
+    }
+    status.textContent = `${polygons.length} completed polygon(s) · ${current.length} point(s) in current polygon`;
+  }
+  function finish() {
+    if (current.length < 3) {
+      status.textContent = 'A collision polygon needs at least 3 points.';
+      return;
+    }
+    polygons.push(current.map(([x,y]) => [Math.round(x*100)/100,Math.round(y*100)/100]));
+    current = [];
+    draw();
+  }
+  canvas.addEventListener('click', event => {
+    if (ready !== 2) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * canvas.width / rect.width;
+    const y = (event.clientY - rect.top) * canvas.height / rect.height;
+    current.push([Math.round(Math.max(0,Math.min(canvas.width,x))*100)/100,
+                  Math.round(Math.max(0,Math.min(canvas.height,y))*100)/100]);
+    draw();
+  });
+  document.getElementById('finish').onclick = finish;
+  document.getElementById('undo').onclick = () => { current.pop(); draw(); };
+  document.getElementById('cancel').onclick = () => { current=[]; draw(); };
+  document.getElementById('removeLast').onclick = () => { polygons.pop(); draw(); };
+  document.getElementById('clear').onclick = () => { polygons=[]; current=[]; output.value=''; draw(); };
+  function jsonText() {
+    return JSON.stringify(polygons, null, 2);
+  }
+  document.getElementById('export').onclick = () => {
+    const text = jsonText();
+    output.value = text;
+    const blob = new Blob([text], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download='gooses-gym-collision-polygons.json'; a.click();
+    URL.revokeObjectURL(url);
+    status.textContent = `Exported ${polygons.length} polygon(s).`;
+  };
+  document.getElementById('copy').onclick = async () => {
+    output.value = jsonText();
+    try { await navigator.clipboard.writeText(output.value); status.textContent='JSON copied to clipboard.'; }
+    catch (_) { output.focus(); output.select(); status.textContent='JSON selected. Copy it with Ctrl+C.'; }
+  };
+  window.addEventListener('keydown', e => {
+    if (e.target === output) return;
+    if (e.key === 'Enter') { e.preventDefault(); finish(); }
+    else if (e.key === 'Backspace') { e.preventDefault(); current.pop(); draw(); }
+    else if (e.key === 'Escape') { current=[]; draw(); }
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

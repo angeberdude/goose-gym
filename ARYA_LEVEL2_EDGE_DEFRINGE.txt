@@ -1,0 +1,6 @@
+Arya Level 2 edge de-fringing pass
+
+Reduced black matte contamination on the outer edge pixels of all four Level 2 frames.
+Only RGB color on very dark pixels within the outer 2.8px edge band was corrected using nearest clean interior color.
+Alpha silhouette, frame dimensions, character placement, scale, pose, order and timing were preserved.
+No gameplay code changed.

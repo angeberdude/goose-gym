@@ -1,0 +1,5 @@
+Prototype 6.23 alignment-only correction
+Only assets/aryadne_l3_bottom.png was adjusted.
+A small horizontal correction (scale 0.988829, offset +10.530 px) aligns the fixed rack supports
+to the other Level-3 poses. Vertical bar position and frame timing are unchanged.
+All other game assets, HTML/JavaScript, Level 1/2 sprites, and training mechanics are unchanged.

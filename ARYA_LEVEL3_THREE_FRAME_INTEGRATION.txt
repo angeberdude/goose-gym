@@ -1,0 +1,21 @@
+ARYA LEVEL 3 THREE-FRAME ANIMATION — Prototype 6.54
+=====================================================
+
+Updated Arya's Level 3 running cycle using the three user-supplied full-canvas frames.
+
+Artwork:
+- Replaced assets/arya_level3_01.png through assets/arya_level3_03.png with the supplied frames.
+- Frame order: 1 -> 2 -> 3 -> repeat.
+- Each frame is 1672 x 941 px with RGBA transparency.
+- Existing full-scene placement is retained; no additional scaling or repositioning was applied.
+
+Runtime:
+- Level 3 now loads exactly three frames.
+- Animation remains 180 ms per frame, with the existing stamina-based slowdown.
+- Frame advancement uses the active level's sprite count, preventing an invalid fourth-frame lookup.
+- Transition into Level 3 resets the runner frame index and clock to frame 1.
+- Level 1 and Level 2 continue to use their existing four-frame cycles.
+
+Preserved:
+- Arya reset button and reset-to-Level-1 behavior.
+- Level progression, stamina, honking, speed control and all other trainer/gameplay systems.

@@ -1,0 +1,27 @@
+PINK GOOSE GYM — PROTOTYPE 6.56
+ARYA LEVEL 4 CORRECTED SPRITES
+==============================
+
+Recompiled from Prototype 6.55 using the three corrected Level 4 images supplied
+by the user in the current conversation.
+
+Replaced:
+- assets/arya_level4_01.png  <- corrected frame 1
+- assets/arya_level4_02.png  <- corrected frame 2
+- assets/arya_level4_03.png  <- corrected frame 3
+
+All frames:
+- 1672 x 941 px RGBA PNG
+- Transparent background
+- Full-canvas placement retained from the supplied images
+- Existing three-frame animation order: 1 -> 2 -> 3 -> repeat
+- Existing 180 ms timing and stamina-dependent speed retained
+
+Preserved from Prototype 6.55:
+- Levels 1–3 sprite sets
+- Arya Level 4 automatic sprite selection
+- Reset to Level 1 button and progression behavior
+- Stamina, honking, speed controls and other gameplay systems
+- Gambit and Aryadne
+
+No new scaling, cropping, or repositioning was applied to the supplied Level 4 frames.

@@ -1,0 +1,24 @@
+PINK GOOSE GYM — PROTOTYPE 6.57
+ARYA LEVEL 5 THREE-FRAME RUN CYCLE
+=================================
+
+Recompiled from Prototype 6.56 (Arya Level 4 corrected).
+
+Added:
+- assets/arya_level5_01.png — latest user-approved frame 1 (use_this2.webp),
+  preserved at 1672 x 941 RGBA with original full-canvas placement and alpha.
+- assets/arya_level5_02.png — approved Level 5 frame 2, unchanged.
+- assets/arya_level5_03.png — approved Level 5 frame 3, unchanged.
+
+Integration:
+- Arya automatically uses the Level 5 set at level 5.
+- Three-frame order: 1 -> 2 -> 3 -> repeat.
+- Existing 180 ms frame timing and stamina-dependent speed are retained.
+- Level 4 and all earlier sprite sets remain unchanged.
+- Existing progression, reset behavior, controls, collision, Gambit and Aryadne
+  systems are preserved.
+
+Run:
+1. Extract the ZIP.
+2. Open ARYA_LEVEL3_INTEGRATED/index.html in Chrome or Edge.
+3. Play until Arya reaches Level 5 (or use the existing progression controls).

@@ -1,0 +1,84 @@
+{
+  "canvas": {
+    "width": 1672,
+    "height": 941
+  },
+  "frameDurationSeconds": 0.55,
+  "barDropYByFrame": [
+    0,
+    8,
+    20,
+    12
+  ],
+  "topFrame": "assets/benchpress_trainee_static.png",
+  "staticBase": "assets/benchpress_static_layer.png",
+  "layers": {
+    "leftUpperArm": "assets/benchpress_left_upper_arm.png",
+    "leftForearm": "assets/benchpress_left_forearm.png",
+    "rightUpperArm": "assets/benchpress_right_upper_arm.png",
+    "rightForearm": "assets/benchpress_right_forearm.png",
+    "barAndHands": "assets/benchpress_bar_and_hands.png"
+  },
+  "limbs": {
+    "left": {
+      "shoulder": [
+        1116,
+        668
+      ],
+      "elbowTop": [
+        1110,
+        646
+      ],
+      "wristTop": [
+        1112,
+        615
+      ],
+      "upperLength": 22.80350850198,
+      "foreLength": 31.06444913402,
+      "elbowBend": "screen-left"
+    },
+    "right": {
+      "shoulder": [
+        1150,
+        710
+      ],
+      "elbowTop": [
+        1194.5,
+        684
+      ],
+      "wristTop": [
+        1203.3,
+        654.5
+      ],
+      "upperLength": 51.539791,
+      "foreLength": 30.7845740591,
+      "elbowBend": "screen-right",
+      "shoulderAnchorNote": "Moved to the proximal end of the right upper-arm cutout, inside the shoulder overlap, so the attachment stays fixed during rotation."
+    }
+  },
+  "notes": "Elbow and wrist pivots were refined to match the actual overlap pixels in the user's separated arm layers.",
+  "renderOrder": [
+    "left upper arm + left forearm (behind torso)",
+    "static torso, bench, rack and equipment",
+    "right upper arm + right forearm (in front of torso)",
+    "barbell + hands"
+  ],
+  "assets": {
+    "rightShoulderNeckBridge": "assets/benchpress_right_shoulder_neck_bridge.png"
+  },
+  "rightShoulderNeckBridge": {
+    "source": "Original benchpress reference sprite",
+    "canvas": [
+      1672,
+      941
+    ],
+    "region": [
+      1153,
+      683,
+      1173,
+      708
+    ],
+    "renderOrder": "After static torso and before moving right upper arm",
+    "description": "Skin and clothing edge copied from the original artwork within the user-marked neck-to-shoulder triangle."
+  }
+}

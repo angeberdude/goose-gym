@@ -1,0 +1,10 @@
+Aryadne Level 2 artwork update — Prototype 6.29
+================================================
+
+Replaced the four Level-2 sprite assets with the user-provided reworked frames.
+The uploaded WEBP files were converted to lossless PNG without resizing or
+repositioning. Each retains the 1672 x 941 canvas and the existing sprite
+placement. The Level-2 asset paths are unchanged, so the existing level
+selection, frame timing, stamina, honk and progression logic continue to apply.
+
+The previous Level-2 PNGs are preserved under source_aryadne_l2_previous/.

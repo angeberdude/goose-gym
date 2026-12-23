@@ -1,0 +1,40 @@
+{
+  "sourceScreenshot": "sxcBLKRvdf.webp",
+  "cropScreenshotCoordinates": [
+    [
+      53,
+      48
+    ],
+    [
+      63,
+      48
+    ],
+    [
+      63,
+      124
+    ],
+    [
+      53,
+      124
+    ]
+  ],
+  "gameCoordinates": [
+    [
+      300.567,
+      458.279
+    ],
+    [
+      315.671,
+      458.279
+    ],
+    [
+      315.671,
+      574.377
+    ],
+    [
+      300.567,
+      574.377
+    ]
+  ],
+  "operation": "subtracted narrow left-side vertical strip only from the left-machine collision polygon"
+}

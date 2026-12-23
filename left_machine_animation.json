@@ -1,0 +1,34 @@
+{
+  "poseFiles": [
+    "machine_left_occupied.png",
+    "machine_left_lift_2.png",
+    "machine_left_lift_3.png",
+    "machine_left_lift_4.png"
+  ],
+  "spriteSize": [
+    565,
+    698
+  ],
+  "gamePlacement": {
+    "x": 320,
+    "y": 270,
+    "width": 260,
+    "height": 321,
+    "sortY": 555
+  },
+  "frameOrder": [
+    "resting position",
+    "early lift",
+    "mid lift",
+    "full extension"
+  ],
+  "animation": {
+    "progressRange": [
+      0,
+      1
+    ],
+    "frameSelection": "round(progress * 3)",
+    "liftingSpeed": "1.55 * stamina / 100",
+    "staminaStart": 100
+  }
+}

@@ -1,0 +1,5 @@
+Prototype 6.60 — Honk interaction centers adjusted
+Aryadne interaction center moved from (900, 820) to (1090, 820); radius remains 190 px.
+Arya interaction center moved from (1390, 610) to (1390, 405); radius remains 205 px.
+Gambit interaction center and all other game logic/assets are unchanged.
+Arya transparent running sprites from Prototype 6.59 are retained.

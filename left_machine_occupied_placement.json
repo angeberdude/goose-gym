@@ -1,0 +1,21 @@
+{
+  "source": "source_machine_with_trainee.webp",
+  "sprite": "assets/machine_left_occupied.png",
+  "x": 320,
+  "y": 270,
+  "width": 260,
+  "height": 321,
+  "sortY": 555,
+  "sourceSpriteSize": [
+    565,
+    698
+  ],
+  "notes": [
+    "Machine and trainee are one combined depth-sorted object.",
+    "Original machine background was removed from a small region under the new object using inpainting.",
+    "Existing game collision JSON is unchanged.",
+    "Internal checkerboard pixels in four machine-frame openings were made transparent.",
+    "Left-machine collision polygon expanded 12 px to the left at its two leftmost vertices.",
+    "Depth-sort threshold lowered from Y=591 to Y=555 so the goose stays in front longer as it walks toward/behind the machine."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "description": "Removed the small lower-left collision appendix marked by the user.",
+  "removedOldVertexIndices": [
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "removedOldVertices": [
+    [
+      318.994,
+      568.266
+    ],
+    [
+      315.671,
+      565.866
+    ],
+    [
+      315.671,
+      574.377
+    ],
+    [
+      311.118,
+      574.377
+    ],
+    [
+      322.854,
+      581.3
+    ]
+  ],
+  "operation": "Connected the preceding and following polygon boundary anchors directly."
+}

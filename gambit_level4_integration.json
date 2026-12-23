@@ -1,0 +1,226 @@
+{
+  "character": "Gambit",
+  "level": 4,
+  "frames": [
+    "assets/gambit_level4_moving_rest.png",
+    "assets/gambit_level4_moving_early.png",
+    "assets/gambit_level4_moving_mid.png",
+    "assets/gambit_level4_moving_full.png"
+  ],
+  "staticBase": "assets/gambit_level4_static_base.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "destination": {
+    "x": 280,
+    "y": 270,
+    "width": 321,
+    "height": 321
+  },
+  "unlock": "Level 3 -> Level 4 when level progress reaches 100%",
+  "flash": {
+    "durationMs": 900,
+    "pulses": 3
+  },
+  "registration": [
+    {
+      "frame": 1,
+      "scale": 1.0,
+      "translation": [
+        0.0,
+        0.0
+      ],
+      "inliers": null
+    },
+    {
+      "frame": 2,
+      "scale": 1.0038578903855886,
+      "rotation_radians": 0.0002845782441111141,
+      "translation": [
+        -0.6841434018114918,
+        -0.12010407651603061
+      ],
+      "region_estimates": [
+        {
+          "region": "upper_arch",
+          "scale": 1.0085736636214049,
+          "translation": [
+            -2.1069307525453973,
+            -0.3920140704720163
+          ],
+          "inliers": 104
+        },
+        {
+          "region": "lower_chassis",
+          "scale": 0.9991421171497723,
+          "translation": [
+            0.7386439489224137,
+            0.15180591743995508
+          ],
+          "inliers": 104
+        }
+      ]
+    },
+    {
+      "frame": 3,
+      "scale": 1.0005668548335938,
+      "rotation_radians": 0.0005733549882569387,
+      "translation": [
+        -0.19588734139025243,
+        -0.010504089190400079
+      ],
+      "region_estimates": [
+        {
+          "region": "upper_arch",
+          "scale": 1.00172869473335,
+          "translation": [
+            -0.35271469129086075,
+            -0.41035808723094
+          ],
+          "inliers": 91
+        },
+        {
+          "region": "lower_chassis",
+          "scale": 0.9994050149338376,
+          "translation": [
+            -0.03905999148964412,
+            0.38934990885013987
+          ],
+          "inliers": 101
+        }
+      ]
+    },
+    {
+      "frame": 4,
+      "scale": 1.0003376585249804,
+      "rotation_radians": 0.0015628575941026897,
+      "translation": [
+        0.07435497771569315,
+        -0.3575270702275618
+      ],
+      "region_estimates": [
+        {
+          "region": "upper_arch",
+          "scale": 1.000743124564746,
+          "translation": [
+            -0.0521609001119161,
+            -0.5847319697162474
+          ],
+          "inliers": 70
+        },
+        {
+          "region": "lower_chassis",
+          "scale": 0.9999321924852147,
+          "translation": [
+            0.2008708555433024,
+            -0.13032217073887625
+          ],
+          "inliers": 86
+        }
+      ]
+    }
+  ],
+  "layering": {
+    "static": "machine frame, towel, upper body, seat and fixed chassis",
+    "moving": [
+      "legs",
+      "feet",
+      "roller assembly",
+      "weight stack"
+    ],
+    "movingMask": {
+      "legAssembly": [
+        [
+          28,
+          268
+        ],
+        [
+          112,
+          262
+        ],
+        [
+          176,
+          267
+        ],
+        [
+          230,
+          271
+        ],
+        [
+          290,
+          282
+        ],
+        [
+          336,
+          300
+        ],
+        [
+          369,
+          328
+        ],
+        [
+          370,
+          366
+        ],
+        [
+          352,
+          405
+        ],
+        [
+          324,
+          445
+        ],
+        [
+          295,
+          487
+        ],
+        [
+          258,
+          530
+        ],
+        [
+          180,
+          548
+        ],
+        [
+          85,
+          535
+        ],
+        [
+          30,
+          504
+        ],
+        [
+          0,
+          450
+        ]
+      ],
+      "weightStack": [
+        [
+          174,
+          205
+        ],
+        [
+          305,
+          205
+        ],
+        [
+          311,
+          310
+        ],
+        [
+          174,
+          310
+        ]
+      ]
+    },
+    "method": "One shared base image plus four pose-specific transparent moving overlays."
+  },
+  "notes": [
+    "Level 1, Level 2 and Level 3 assets remain intact.",
+    "Level 4 uses the same fixed world rectangle as Level 3.",
+    "Static machine/body layer prevents machine size pulsing between exercise frames.",
+    "Existing stamina, nearby honk restore, long-term level progress and 10x cheat are preserved."
+  ]
+}

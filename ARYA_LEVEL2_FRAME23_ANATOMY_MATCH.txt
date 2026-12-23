@@ -1,0 +1,8 @@
+Arya Level 2 frame 2/3 anatomy correction
+
+Frames 1 and 4 remain untouched.
+Frames 2 and 3 have been replaced with newly generated running poses using the same anatomy, musculature,
+hair, outfit and rendering style across all four frames.
+New frames 2 and 3 were alpha-extracted from a transparent source sheet and fitted to frame 1's 130x294
+pixel sprite footprint at x=1316, y=142. Alpha-aware resampling preserves clean transparent edges.
+Frame order, 180ms timing, Level 1 sprites and all gameplay mechanics are unchanged.

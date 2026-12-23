@@ -1,0 +1,5 @@
+Prototype 6.61 — Center machine depth layer
+The selectorized strength machine in the middle of the gym has been extracted as a full-scene transparent PNG overlay.
+The original copy remains in gym.png as the background version. The overlay is drawn in the world depth queue and can cover characters when its sortY is greater than their foot-position Y.
+Current centerMachine.sortY = 720. Change this value to move it forward/backward relative to characters. The machine itself remains at its original screen position.
+Prototype 6.60 interaction centers and all other assets/gameplay are retained.

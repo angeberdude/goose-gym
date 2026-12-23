@@ -1,0 +1,8 @@
+Arya Level 2 sprite integration
+
+- Added four full-canvas Level 2 running sprites: assets/arya_level2_01.png through _04.png.
+- Arya's Level 2 art is a visibly more athletic/muscular upgrade with a dark charcoal and purple-accented running outfit.
+- The four poses are aligned to the exact Level 1 frame footprints (same canvas coordinates and overall dimensions).
+- The game switches to the Level 2 set automatically when arya.level >= 2.
+- The same animation frame index and 180 ms timing are used, so the running cycle remains synchronized.
+- Level 1 art is untouched; Arya's stamina, progression, honking, and controls are unchanged.

@@ -1,0 +1,22 @@
+Pink Goose Gym — Bench-Press Rig Baseline 6.9
+
+This package is restored from Prototype 6.5, the last version before generated
+bench-press animation frames were introduced.
+
+Preserved:
+- Original assets/benchpress_trainee_static.png (unchanged)
+- Gym background, collision geometry, and collision response
+- Right station depth anchor (sortY: 800)
+- Gambit's existing animation and progression systems
+
+Removed:
+- All generated/replacement bench-press animation frames
+- All experimental frame mappings and frame image references
+
+Rigging note:
+The bench-press trainee is currently a single flattened RGBA sprite. The arms,
+hands, barbell, torso, bench, and rack overlap in one image. A true articulated
+rig requires separable source layers or careful manual reconstruction of the
+hidden pixels behind the arms/barbell. Simple cutout masks/inpainting produced
+visible damage, and AI-generated clean plates changed the perspective/scale.
+No approximate or damaged rig layers are included in this baseline.

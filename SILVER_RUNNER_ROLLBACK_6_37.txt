@@ -1,0 +1,3 @@
+Rollback build: restored the four original user-supplied hand-edited runner frames.
+No additional pixel edits, masks, resizing, or smoothing were applied.
+Animation order, canvas dimensions, placement, and timing remain as in Prototype 6.35.

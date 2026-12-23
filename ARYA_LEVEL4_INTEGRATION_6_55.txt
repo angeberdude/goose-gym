@@ -1,0 +1,25 @@
+PINK GOOSE GYM — PROTOTYPE 6.55
+ARYA LEVEL 4 INTEGRATION
+========================
+
+Arya's Level 4 running cycle now uses the three latest user-supplied frames:
+- assets/arya_level4_01.png
+- assets/arya_level4_02.png
+- assets/arya_level4_03.png
+
+All three images are full-canvas 1672 x 941 RGBA sprites. Their placement follows the
+corresponding Level 3 frame anchors:
+- Frame 1: (1316, 142), 130 x 294 footprint
+- Frame 2: (1311, 142), 135 x 294 footprint
+- Frame 3: (1318, 139), 126 x 293 visible footprint
+
+Runtime changes:
+- Level 4 selects its own three-frame sprite set.
+- Frame advancement uses the active level's frame count.
+- Animation timing remains 180 ms, with the existing stamina-based slowdown.
+- Level-up frame reset, reset-to-Level-1 control, and other gameplay systems are preserved.
+- Levels 1–3 retain their existing sprite sets.
+
+Validation:
+- Inline JavaScript passed Node syntax validation.
+- Confirmed all three Level 4 image assets are present and 1672 x 941.

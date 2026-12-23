@@ -1,0 +1,7 @@
+Silver Runner hand-edited frame integration
+
+- Replaced assets/silver_runner_01.png through silver_runner_04.png with the four user-supplied full-canvas RGBA frames.
+- Frame order is 1, 2, 3, 4 as supplied.
+- Preserved the existing 1672 x 941 canvas and the existing 180 ms frame timing.
+- The runner remains a visual-only world layer at the existing depth (sortY 455), behind the goose/player character.
+- No treadmill/background patching or AI masking was applied.

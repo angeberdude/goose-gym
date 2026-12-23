@@ -1,0 +1,13 @@
+Prototype 6.43 - Arya gameplay integration
+
+Arya is now a fully interactive third trainer on the right treadmill.
+
+Mechanics:
+- Independent stamina, level (1-5), level progress, pause/resume and 20x test toggle.
+- Running drains stamina at 7 percentage points per second (approximately 14.3 seconds from full to exhausted).
+- Honking within 205 px of the treadmill interaction point restores 25 stamina to the nearest trainer only.
+- Level progress: 2 percentage points per second at 50-100% stamina; 1 point per second at 25-49%; no progress below 25%.
+- At zero stamina, Arya stops on her current running frame and waits for a nearby honk.
+- Her four-frame animation slows as stamina falls and pauses when training is paused or she is exhausted.
+- Existing two trainers' mechanics and their sprite assets are unchanged.
+- Arya currently uses the same four runner poses at all five gameplay levels; no additional level-specific runner art was present in the source project.

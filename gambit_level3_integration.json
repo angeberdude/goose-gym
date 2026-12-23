@@ -1,0 +1,252 @@
+{
+  "character": "Gambit",
+  "level": 3,
+  "frames": [
+    "assets/gambit_level3_rest.png",
+    "assets/gambit_level3_lift_early.png",
+    "assets/gambit_level3_lift_mid.png",
+    "assets/gambit_level3_lift_full.png"
+  ],
+  "frameOrder": [
+    "rest",
+    "early lift",
+    "mid lift",
+    "full extension"
+  ],
+  "sourceSize": [
+    627,
+    627
+  ],
+  "destination": {
+    "x": 280,
+    "y": 270,
+    "width": 321,
+    "height": 321
+  },
+  "unlock": "Level 2 -> Level 3 when next-level progress reaches 100%",
+  "flash": {
+    "durationMs": 900,
+    "pulses": 3,
+    "effect": "white silhouette flash"
+  },
+  "notes": [
+    "Level 1 and Level 2 sets remain available and unchanged.",
+    "The same lift progress/frame index drives all three sprite sets.",
+    "Level 3 full-canvas sprite placement accommodates the wider extended-leg frames.",
+    "The 10x cheat toggle multiplies only long-term level progress; stamina, lifting cadence and honk recovery are unchanged."
+  ],
+  "frameAlignment": {
+    "referenceFrame": "gambit_level3_rest.png",
+    "method": "balanced SIFT registration from stationary upper arch and lower chassis",
+    "transforms": [
+      {
+        "frame": 1,
+        "file": "assets/gambit_level3_rest.png",
+        "sourceToReference": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "method": "balanced SIFT registration using fixed upper arch and lower chassis regions",
+        "referenceFrame": 1,
+        "renderPlacement": {
+          "x": 280,
+          "y": 270,
+          "width": 321,
+          "height": 321
+        }
+      },
+      {
+        "frame": 2,
+        "file": "assets/gambit_level3_lift_early.png",
+        "sourceToReference": [
+          [
+            0.9965304136276245,
+            0.0,
+            11.582574844360352
+          ],
+          [
+            0.0,
+            0.9965304136276245,
+            0.32546401023864746
+          ]
+        ],
+        "method": "balanced SIFT registration using fixed upper arch and lower chassis regions",
+        "referenceFrame": 1,
+        "renderPlacement": {
+          "x": 280,
+          "y": 270,
+          "width": 321,
+          "height": 321
+        }
+      },
+      {
+        "frame": 3,
+        "file": "assets/gambit_level3_lift_mid.png",
+        "sourceToReference": [
+          [
+            0.9957835078239441,
+            0.0,
+            0.6413649916648865
+          ],
+          [
+            0.0,
+            0.9957835078239441,
+            -0.2431039959192276
+          ]
+        ],
+        "method": "balanced SIFT registration using fixed upper arch and lower chassis regions",
+        "referenceFrame": 1,
+        "renderPlacement": {
+          "x": 280,
+          "y": 270,
+          "width": 321,
+          "height": 321
+        }
+      },
+      {
+        "frame": 4,
+        "file": "assets/gambit_level3_lift_full.png",
+        "sourceToReference": [
+          [
+            0.9926533102989197,
+            0.0,
+            13.25629711151123
+          ],
+          [
+            0.0,
+            0.9926533102989197,
+            -2.869843006134033
+          ]
+        ],
+        "method": "balanced SIFT registration using fixed upper arch and lower chassis regions",
+        "referenceFrame": 1,
+        "renderPlacement": {
+          "x": 280,
+          "y": 270,
+          "width": 321,
+          "height": 321
+        }
+      }
+    ],
+    "renderPlacement": {
+      "x": 280,
+      "y": 270,
+      "width": 321,
+      "height": 321
+    },
+    "rotation": "not applied; machine kept upright",
+    "notes": [
+      "Scale and translation corrections are baked into the Level 3 PNG assets.",
+      "All four frames retain exactly 627 x 627 canvas dimensions.",
+      "The game draws all Level 3 frames at exactly the same x, y, width and height.",
+      "Original unaligned Level 3 PNGs are preserved in source_level3_unaligned/."
+    ]
+  },
+  "animationLayering": {
+    "staticBase": "assets/gambit_level3_static_base.png",
+    "movingOverlays": [
+      "assets/gambit_level3_moving_rest.png",
+      "assets/gambit_level3_moving_early.png",
+      "assets/gambit_level3_moving_mid.png",
+      "assets/gambit_level3_moving_full.png"
+    ],
+    "movingRegions": {
+      "legRollerAssembly": [
+        [
+          0,
+          305
+        ],
+        [
+          90,
+          300
+        ],
+        [
+          145,
+          288
+        ],
+        [
+          190,
+          278
+        ],
+        [
+          245,
+          282
+        ],
+        [
+          280,
+          300
+        ],
+        [
+          302,
+          340
+        ],
+        [
+          294,
+          378
+        ],
+        [
+          275,
+          410
+        ],
+        [
+          258,
+          445
+        ],
+        [
+          248,
+          485
+        ],
+        [
+          225,
+          535
+        ],
+        [
+          90,
+          545
+        ],
+        [
+          35,
+          525
+        ],
+        [
+          0,
+          485
+        ]
+      ],
+      "weightStack": [
+        [
+          166,
+          187
+        ],
+        [
+          272,
+          187
+        ],
+        [
+          275,
+          302
+        ],
+        [
+          166,
+          302
+        ]
+      ]
+    },
+    "method": "One shared static resting-pose base; each frame supplies only a masked moving-parts overlay.",
+    "destination": {
+      "x": 280,
+      "y": 270,
+      "width": 321,
+      "height": 321
+    },
+    "stationaryParts": "Machine arch, towel, upper body, seat and fixed chassis come from one shared bitmap."
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "character": "Gambit",
+  "level": 5,
+  "frames": [
+    "assets/gambit_level5_moving_rest.png",
+    "assets/gambit_level5_moving_early.png",
+    "assets/gambit_level5_moving_mid.png",
+    "assets/gambit_level5_moving_full.png"
+  ],
+  "staticBase": "assets/gambit_level5_static_base.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "destination": {
+    "x": 280,
+    "y": 270,
+    "width": 321,
+    "height": 321
+  },
+  "unlock": "Level 4 -> Level 5 when next-level progress reaches 100%",
+  "flash": {
+    "durationMs": 900,
+    "pulses": 3
+  },
+  "registration": [
+    {
+      "frame": 1,
+      "scale": 1.0,
+      "rotation_radians": 0.0,
+      "translation": [
+        0.0,
+        0.0
+      ],
+      "reference": "resting frame",
+      "method": "balanced SIFT registration using upper arch and lower chassis"
+    },
+    {
+      "frame": 2,
+      "scale": 0.9935590624809265,
+      "rotation_radians": 0.0027465103194117546,
+      "translation": [
+        37.474090576171875,
+        0.44980332255363464
+      ],
+      "reference": "resting frame",
+      "method": "balanced SIFT registration using upper arch and lower chassis"
+    },
+    {
+      "frame": 3,
+      "scale": 0.9957619905471802,
+      "rotation_radians": 0.0020258671138435602,
+      "translation": [
+        0.47989240288734436,
+        0.8721489906311035
+      ],
+      "reference": "resting frame",
+      "method": "balanced SIFT registration using upper arch and lower chassis"
+    },
+    {
+      "frame": 4,
+      "scale": 0.9878078699111938,
+      "rotation_radians": -0.0002970525238197297,
+      "translation": [
+        35.05754852294922,
+        3.3745203018188477
+      ],
+      "reference": "resting frame",
+      "method": "balanced SIFT registration using upper arch and lower chassis"
+    }
+  ],
+  "layering": {
+    "static": "machine arch, towel, upper body, seat and fixed chassis",
+    "moving": [
+      "legs",
+      "feet",
+      "roller assembly",
+      "weight stack"
+    ],
+    "movingMask": {
+      "legAssembly": [
+        [
+          0,
+          235
+        ],
+        [
+          55,
+          220
+        ],
+        [
+          125,
+          215
+        ],
+        [
+          195,
+          215
+        ],
+        [
+          260,
+          220
+        ],
+        [
+          310,
+          230
+        ],
+        [
+          350,
+          245
+        ],
+        [
+          380,
+          263
+        ],
+        [
+          405,
+          280
+        ],
+        [
+          425,
+          300
+        ],
+        [
+          432,
+          325
+        ],
+        [
+          428,
+          350
+        ],
+        [
+          410,
+          380
+        ],
+        [
+          390,
+          410
+        ],
+        [
+          365,
+          445
+        ],
+        [
+          335,
+          480
+        ],
+        [
+          305,
+          515
+        ],
+        [
+          275,
+          550
+        ],
+        [
+          250,
+          580
+        ],
+        [
+          180,
+          590
+        ],
+        [
+          100,
+          585
+        ],
+        [
+          35,
+          552
+        ],
+        [
+          0,
+          520
+        ]
+      ],
+      "weightStack": [
+        [
+          165,
+          190
+        ],
+        [
+          315,
+          190
+        ],
+        [
+          322,
+          310
+        ],
+        [
+          165,
+          310
+        ]
+      ],
+      "legAssemblyNote": "Expanded through the complete upper thighs to the hip attachment beneath the shorts; the join no longer crosses the quadriceps."
+    },
+    "method": "One shared static upper body/machine base plus four transparent overlays. The animated leg region extends to the hip attachment beneath the shorts.",
+    "seamFix": {
+      "previousMask": "Upper boundary crossed the thighs/upper leg.",
+      "newMaskTopEdge": [
+        [
+          0,
+          235
+        ],
+        [
+          55,
+          220
+        ],
+        [
+          125,
+          215
+        ],
+        [
+          195,
+          215
+        ],
+        [
+          260,
+          220
+        ],
+        [
+          310,
+          230
+        ],
+        [
+          350,
+          245
+        ],
+        [
+          380,
+          263
+        ],
+        [
+          405,
+          280
+        ],
+        [
+          425,
+          300
+        ]
+      ],
+      "operation": "Move the entire leg from the visible hip attachment into the animated overlay.",
+      "featherRadiusPixels": 0.65,
+      "weightStackMask": "unchanged"
+    }
+  },
+  "cheat": {
+    "button": "LEVEL SPEED",
+    "normalMultiplier": 1,
+    "cheatMultiplier": 20,
+    "affects": "long-term character level progress only",
+    "doesNotAffect": [
+      "stamina",
+      "lifting speed",
+      "honk restoration"
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "character": "Gambit",
+  "unlocksAt": {
+    "level": 2,
+    "trigger": "levelProgress reaches 100%"
+  },
+  "frames": [
+    "assets/gambit_level2_rest.png",
+    "assets/gambit_level2_lift_early.png",
+    "assets/gambit_level2_lift_mid.png",
+    "assets/gambit_level2_lift_full.png"
+  ],
+  "sourceCrop": {
+    "x": 55,
+    "y": 0,
+    "width": 495,
+    "height": 590
+  },
+  "destination": {
+    "x": 320,
+    "y": 270,
+    "width": 260,
+    "height": 321,
+    "depthSortY": 555
+  },
+  "levelUpFlash": {
+    "durationMs": 900,
+    "effect": "three brief white silhouette pulses clipped to sprite alpha"
+  },
+  "notes": [
+    "Level 1 sprites are unchanged.",
+    "Level 2 uses the corrected transparent sprites from the white-fixed asset pack.",
+    "The same frameIndex drives both levels, preserving exercise timing and pose sequence.",
+    "The existing stamina, nearby-honk restore, level progress rates, goose, and collision map are preserved."
+  ]
+}

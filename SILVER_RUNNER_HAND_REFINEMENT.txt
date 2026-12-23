@@ -1,0 +1,7 @@
+Prototype 6.35 - subtle hand stabilization
+
+The four hand-edited full-canvas RGBA frames supplied by the user remain the source of truth.
+Only two small hand/fist regions were subtly stabilized using a low-opacity temporal median blend.
+The forearms, torso, legs, head, shoes, overall silhouette, scale, canvas placement, and frame order are unchanged.
+Existing 180 ms frame timing and draw depth (sortY 455) are unchanged.
+No gameplay logic or other character assets were modified.

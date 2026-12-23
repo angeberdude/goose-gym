@@ -1,0 +1,4 @@
+Prototype 6.38: strictly localized fist alpha stabilization.
+Only skin-colored pixels inside two small fist-only rectangles were restored to full opacity.
+No RGB pixels were altered. No arm, wristband, torso, waistband, hip, or leg pixels were touched.
+Original frame order, 1672x941 canvas, position, scale, and 180ms timing preserved.

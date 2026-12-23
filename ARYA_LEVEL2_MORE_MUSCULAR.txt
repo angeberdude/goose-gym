@@ -1,0 +1,8 @@
+Arya Level 2 - revised muscular sprite set
+
+Replaced the four Level 2 running frames with a revised, more muscular version.
+The new art emphasizes a stronger upper back, shoulders, arms and legs.
+Each generated frame was isolated from the transparent sprite sheet, stray detached specks were discarded,
+and each frame was fitted into the corresponding previous Level 2 sprite footprint on the original 1672x941 canvas.
+The game still switches automatically at Arya level 2. Frame order and 180ms timing are unchanged.
+No Level 1 art, gameplay logic, stamina, honking, progression or controls were changed.

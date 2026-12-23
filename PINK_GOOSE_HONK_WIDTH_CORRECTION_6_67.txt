@@ -1,0 +1,7 @@
+Prototype 6.67 – Standing Honk Sprite Width Correction
+
+Fixed the visibly over-wide appearance of the standing honk sprites.
+- Both left- and right-facing honk sprites retain their existing artwork and transparency.
+- Their rendered width is reduced to 86% while their rendered height remains unchanged.
+- Idle and walking sprites are untouched.
+- Honk timing, movement, collision, and interaction logic are unchanged.

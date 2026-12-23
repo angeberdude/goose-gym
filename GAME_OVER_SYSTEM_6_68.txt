@@ -1,0 +1,11 @@
+PINK GOOSE GYM — PROTOTYPE 6.68
+GAME OVER / EXHAUSTION RESCUE WINDOW
+
+- Any trainer (Gambit, Aryadne, or Arya) reaching 0 stamina starts an independent
+  three-second exhaustion timer.
+- The exhausted trainer's status panel pulses red and its stamina meter turns red.
+- Restoring stamina with a nearby honk before the timer expires cancels that trainer's timer.
+- If any one trainer remains at 0 stamina for three seconds, the game enters Game Over.
+- Game Over displays the trainer responsible and a Restart button.
+- Restart reloads the game into its original initial state.
+- The prior 6.67 build is preserved as the safe-state backup.

@@ -1,0 +1,6 @@
+Prototype 6.58 — Arya running sprite replacement
+Replaced the walking/running animation assets by matching level and frame index from the user-supplied Arya Running.zip.
+Replaced 13 frames: L2 frame 1, L2 frame 2, L2 frame 3, L2 frame 4, L3 frame 1, L3 frame 2, L3 frame 3, L4 frame 1, L4 frame 2, L4 frame 3, L5 frame 1, L5 frame 2, L5 frame 3.
+All non-running assets, gameplay code, training animation assets, and configuration were preserved from Prototype 6.57.
+Source archive contains running frames for Levels 2–5 only; no Level 1 running frame was supplied, so none was fabricated.
+White background in supplied JPGs was removed and saved as transparent PNGs at the original 1672x941 canvas size.

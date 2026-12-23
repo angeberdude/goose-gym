@@ -1,0 +1,19 @@
+ARYA LEVEL 3 SPRITE INTEGRATION — Prototype 6.52
+================================================
+
+Integrated the cleaned Level-3 runner set into the game.
+
+Artwork:
+- Added assets/arya_level3_01.png through assets/arya_level3_04.png.
+- Removed the pale/white underarm insert from all four frames using localized skin-tone blending.
+- Normalized each sprite to the approved Level-2 anchor and footprint:
+  canvas 1672 x 941 px; visible frame placement x=1316, y=142; 130 x 294 px.
+- Transparent background retained.
+
+Runtime:
+- Arya now selects Level 3 artwork when arya.level >= 3.
+- Level 2 remains selected at level 2; Level 1 remains unchanged.
+- Existing frame index and 180 ms timing are reused.
+- No changes to stamina, progression, honking, pause/resume, speed controls, or other trainers.
+
+Level 1 and approved Level 2 art remain unchanged.

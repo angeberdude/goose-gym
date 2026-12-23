@@ -1,0 +1,21 @@
+Aryadne Level 5 integration — Prototype 6.25
+============================================
+
+Approved artwork: transparent Level-5 final-form set.
+Four frames: top, lowering, bottom, rising.
+Canvas: 1672 x 941 px for every frame.
+Visible alpha bounds:
+- top/lowering/bottom: x=969..1340, y=507..848 (exclusive upper bounds 1341,849)
+- rising: x=969..1343, y=507..848 (exclusive upper bounds 1344,849)
+
+Implementation:
+- Aryadne's independent maxLevel is now 5.
+- When Aryadne reaches Level 5, drawRightBenchpress selects the Level-5 four-frame set.
+- Existing frameIndex and animation timing are reused; complete sprite frames are swapped directly.
+- Levels 1–4 are preserved without changes.
+- Gambit's systems, Aryadne's independent stamina, honk targeting, pause/test-speed controls,
+  collision geometry and station placement are unchanged.
+
+Plate reduction note:
+- The requested L1/L2 plate reduction is not included in this build. The candidate edits produced
+  visible plate-edge artifacts, so the original L1/L2 art was retained rather than shipping damaged sprites.

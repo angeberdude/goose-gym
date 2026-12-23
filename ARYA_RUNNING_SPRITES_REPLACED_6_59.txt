@@ -1,0 +1,6 @@
+Prototype 6.59 — Arya running sprites replaced with corrected transparent PNGs
+Source: user-supplied Arya running 2.zip.
+Replaced 13 walking/running animation frames by level and frame index: L2-01, L2-02, L2-03, L2-04, L3-01, L3-02, L3-03, L4-01, L4-02, L4-03, L5-01, L5-02, L5-03.
+Incoming PNG alpha channels were preserved exactly; no background-removal or matte processing was applied. Canvas dimensions remain 1672x941.
+All non-Arya-running assets and gameplay code were retained from Prototype 6.58.
+Level 1 running sprites were not supplied and remain unchanged.

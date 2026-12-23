@@ -1,0 +1,6 @@
+Prototype 6.42 - user arm movement, frames 3 and 4 swapped
+
+Based on Prototype 6.41. The complete frame 3 and frame 4 image assets have been exchanged.
+New playback order: original frame 1, original frame 2, original frame 4, original frame 3.
+No image editing, resizing, repositioning, masking, or additional arm transformations were applied.
+All other project files and the existing animation timing remain unchanged.

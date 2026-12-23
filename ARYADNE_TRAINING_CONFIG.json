@@ -1,0 +1,52 @@
+{
+  "level": 1,
+  "maxVisualLevel": 5,
+  "sprites": {
+    "level1": [
+      "assets/aryadne_l1_top.png",
+      "assets/aryadne_l1_lowering.png",
+      "assets/aryadne_l1_bottom.png",
+      "assets/aryadne_l1_rising.png"
+    ],
+    "level2": [
+      "assets/aryadne_l2_top.png",
+      "assets/aryadne_l2_lowering.png",
+      "assets/aryadne_l2_bottom.png",
+      "assets/aryadne_l2_rising.png"
+    ],
+    "level3": [
+      "assets/aryadne_l3_top.png",
+      "assets/aryadne_l3_lowering.png",
+      "assets/aryadne_l3_bottom.png",
+      "assets/aryadne_l3_rising.png"
+    ],
+    "level4": [
+      "assets/aryadne_l4_top.png",
+      "assets/aryadne_l4_lowering.png",
+      "assets/aryadne_l4_bottom.png",
+      "assets/aryadne_l4_rising.png"
+    ],
+    "level5": [
+      "assets/aryadne_l5_top.png",
+      "assets/aryadne_l5_lowering.png",
+      "assets/aryadne_l5_bottom.png",
+      "assets/aryadne_l5_rising.png"
+    ]
+  },
+  "interaction": {
+    "x": 900,
+    "y": 820,
+    "radius": 190,
+    "staminaPerHonk": 25
+  },
+  "independentState": [
+    "stamina",
+    "level",
+    "levelProgress",
+    "enabled",
+    "state",
+    "animationElapsed",
+    "frameIndex"
+  ],
+  "notes": "Aryadne progresses independently through visual Levels 1–5. Each level uses four complete sprites on the same 1672x941 canvas. Level 5 uses the transparent final-form sprite set with heavier barbell plates. Her stamina, progression, animation, and honk interaction remain independent from Gambit."
+}

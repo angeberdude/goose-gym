@@ -1,0 +1,5 @@
+Prototype 6.39: left fist silhouette stabilization.
+Used the clearest existing left-fist pose from frame 3 as a local reference patch.
+Applied only inside a hand-shaped mask, with tiny frame-specific offsets to preserve the original hand location.
+No pixels outside the left-fist mask were changed. Right hand and accepted hip pixels remain from 6.38.
+Original frame order, 1672x941 canvas, scale and 180ms timing preserved.

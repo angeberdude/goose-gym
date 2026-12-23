@@ -1,0 +1,7 @@
+Arya Level 2 frame 2 and 3 proportion correction
+
+Frames 1 and 4 are untouched.
+Frames 2 and 3 were resized and repositioned to match frame 1's exact 130x294 pixel sprite footprint,
+using frame 1's x/y placement (1316,142) as the alignment reference.
+Alpha-aware resampling was used to avoid dark transparent-edge halos.
+Animation order, frame timing, gameplay mechanics, and Level 1 sprites remain unchanged.

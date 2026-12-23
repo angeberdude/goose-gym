@@ -1,0 +1,26 @@
+PINK GOOSE GYM — PROTOTYPE 6.63
+PLAYER GOOSE REPLACEMENT + FOUR-DIRECTION WALKING
+
+Safe state:
+- Exact pre-change Prototype 6.62 archive preserved as
+  Pink_Goose_Gym_Prototype_6_62_SAFE_STATE_BEFORE_GOOSE_REPLACEMENT.zip.
+
+Player character:
+- Replaced the previous player goose artwork with the selected transparent goose.webp
+  artwork (stored at assets/goose.png for compatibility with the existing game loader).
+- Added three-frame right-facing walking animation and mirrored it for left-facing movement.
+- Added three-frame front-facing walking animation for down movement.
+- Added three-frame rear-facing walking animation for up movement.
+- All animation frames are transparent PNGs normalized to a 220 x 220 canvas and shared
+  foot baseline. The original collision, world coordinates, movement speed, and depth
+  sorting remain unchanged.
+- Direction is selected from the dominant movement axis; the walk cycle advances at
+  approximately 7.4 frames per second. Existing WASD / arrow controls remain unchanged.
+
+Files:
+- goose.png: selected idle/base artwork.
+- goose_walk_right_01..03.png
+- goose_walk_down_01..03.png
+- goose_walk_up_01..03.png
+
+No trainer, gym background, machine, collision geometry, or UI systems were intentionally changed.

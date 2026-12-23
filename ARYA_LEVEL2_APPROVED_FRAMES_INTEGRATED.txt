@@ -1,0 +1,7 @@
+Arya Level 2 approved sprite frames integrated
+
+Integrated the user-approved final sprite sheet from Arya_L2_SpriteSheet_Frame3_Wider.png.
+Frames 2 and 3 were extracted from their grey panels with transparent alpha and integrated into the game.
+Their proportions from the approved artwork were preserved; each was normalized to 294px height and centered
+at the established character anchor. Frames 1 and 4 were left untouched.
+The four-frame order and 180ms animation timing remain unchanged. No gameplay logic or mechanics changed.

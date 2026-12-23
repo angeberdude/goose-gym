@@ -1,0 +1,14 @@
+ARYA RESET BUTTON — Prototype 6.53
+=================================
+
+Replaced Arya's PAUSE TRAINING button with RESET TO LVL 1.
+
+Clicking reset restores Arya to a fresh Level 1 state:
+- Level 1 and 0% progress toward Level 2.
+- 100% stamina and running enabled.
+- Level-speed test toggle returned to 1x/off.
+- Running animation reset to its first frame.
+- Pending level-up and feedback messages cleared.
+
+The reset affects Arya only. Other trainers, their controls, all sprite assets,
+positioning, animation timing, collision data and goose mechanics are unchanged.

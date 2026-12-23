@@ -1,0 +1,5 @@
+Prototype 6.66 – Standing Honk Sprites
+
+Added dedicated transparent open-beak sprites for both left-facing and right-facing standing goose states.
+While the goose is stationary and honkUntil is active, drawGoose selects the matching orientation-specific sprite.
+The normal idle sprite remains unchanged outside the honk window. Walking sprites and movement logic are unchanged.
